@@ -2,6 +2,12 @@
 
 A pixel-art squirrel that reacts to your GitHub Copilot session. It searches, reads, works, checks results, and enjoys an acorn when idle.
 
+| Taking a break | Searching |
+| --- | --- |
+| ![Agent Squirrel snacking on an acorn while waiting](screenshots/idle.png) | ![Agent Squirrel searching with a magnifying glass](screenshots/searching.png) |
+
+These screenshots show example activity states.
+
 ## Install
 
 In the GitHub Copilot app, ask Copilot to install the extension from this folder:
