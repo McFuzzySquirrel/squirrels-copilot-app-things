@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="squirrel-token" content="__CANVAS_TOKEN__">
 <title>Agent Squirrel</title>
 <style>
   :root { --status-bar-color: var(--background-color-default, #fff); }
@@ -18,29 +19,51 @@
   .subtitle, .note { color: var(--text-color-muted, #656d76); }
   .subtitle { margin: 0; }
   .scene {
-    margin: 24px auto 16px; max-width: 340px; border-radius: 28px;
-    background: transparent;
-    overflow: hidden;
+    display: block; width: min(100%, 340px); margin: 24px auto 16px;
+    padding: 0; border: 0; border-radius: 28px;
+    background: transparent; overflow: hidden; cursor: pointer;
   }
+  .scene:focus-visible { outline: 2px solid var(--color-focus-outline, #0969da); outline-offset: 4px; }
   svg { display: block; width: 100%; }
   svg { shape-rendering: crispEdges; }
-  .tail { transform-origin: 145px 220px; animation: tail 2.4s steps(2) infinite alternate; }
-  .squirrel { transform-origin: 190px 250px; animation: breathe 2s steps(2) infinite alternate; }
-  .arm { transform-origin: 200px 200px; animation: wave 1s steps(2) infinite alternate; }
-  .eyes { transform-origin: 190px 145px; animation: blink 5s infinite; }
+  body { --motion: 1; }
+  body[data-speed="slow"] { --motion: 1.7; }
+  body[data-speed="fast"] { --motion: .6; }
+  body[data-speed="off"] .scene * { animation: none !important; }
+  .tail { transform-origin: 145px 220px; animation: tail calc(2.4s * var(--motion)) steps(2) infinite alternate; }
+  .squirrel { transform-origin: 190px 250px; animation: breathe calc(2s * var(--motion)) steps(2) infinite alternate; }
+  .arm { transform-origin: 200px 200px; animation: wave calc(1s * var(--motion)) steps(2) infinite alternate; }
+  .eyes { transform-origin: 190px 145px; animation: blink calc(5s * var(--motion)) infinite; }
   .scene .prop { display: none; }
   [data-activity="searching"] .magnifier,
   [data-activity="reading"] .book,
   [data-activity="writing"] .laptop,
   [data-activity="testing"] .check,
+  [data-activity="working"] .gear,
+  [data-activity="waiting"] .hourglass,
   [data-activity="error"] .alert,
   [data-activity="done"] .stars { display: block; }
   [data-activity="idle"] .acorn,
   [data-activity="done"] .acorn { display: block; }
-  .scene .acorn { animation: nibble .65s steps(2) infinite alternate; }
-  [data-activity="done"] .squirrel { animation: celebrate .55s steps(2) 3 alternate; }
-  [data-activity="error"] .squirrel { animation-duration: 3s; }
+  .scene .acorn { animation: snack calc(7s * var(--motion)) steps(2) infinite; }
+  [data-activity="idle"] .tail,
+  [data-activity="done"] .tail { animation: idle-tail calc(8s * var(--motion)) steps(2) infinite; }
+  [data-activity="idle"] .arm,
+  [data-activity="done"] .arm { animation: snack-arm calc(7s * var(--motion)) steps(2) infinite; }
+  [data-activity="testing"] .squirrel { animation: check-work calc(1.2s * var(--motion)) steps(2) infinite; }
+  [data-activity="testing"] .check { animation: check-pulse calc(1.2s * var(--motion)) steps(2) infinite; }
+  [data-activity="working"] .squirrel { animation: busy calc(.8s * var(--motion)) steps(2) infinite alternate; }
+  [data-activity="working"] .arm { animation: wave calc(.35s * var(--motion)) steps(2) infinite alternate; }
+  [data-activity="working"] .gear { animation: gears calc(3s * var(--motion)) steps(8) infinite; transform-origin: 255px 155px; }
+  [data-activity="waiting"] .squirrel { animation: waiting calc(2s * var(--motion)) steps(2) infinite; }
+  [data-activity="waiting"] .hourglass { animation: hourglass calc(3s * var(--motion)) steps(2) infinite; transform-origin: 250px 165px; }
+  [data-activity="done"] .squirrel { animation: celebrate calc(.55s * var(--motion)) steps(2) 3 alternate; }
+  [data-activity="error"] .squirrel { animation: startled calc(2.8s * var(--motion)) steps(2) infinite; }
   [data-activity="thinking"] .thought { display: block; }
+  .scene .hearts { display: none; }
+  body[data-petted="true"] .scene .hearts { display: block; }
+  body[data-petted="true"] .scene .squirrel { animation: celebrate calc(.35s * var(--motion)) steps(2) 4 alternate; }
+  body[data-petted="true"] .scene .tail { animation: tail calc(.25s * var(--motion)) steps(2) infinite alternate; }
   .status {
     display: inline-flex; gap: 8px; align-items: center;
     padding: 8px 13px; border: 1px solid var(--border-color-default, #d0d7de);
@@ -49,12 +72,32 @@
   .dot { width: 8px; height: 8px; background: #508e56; border-radius: 50%; }
   [data-activity="error"] .dot { background: #bf513d; }
   .note { margin: 14px 0 0; font-size: 12px; }
+  .collection { margin: 12px 0 0; font-weight: var(--font-weight-semibold, 600); }
+  .collection-icon { display: inline-block; width: 18px; height: 22px; vertical-align: middle; }
+  .parallel { margin: 5px 0 0; color: var(--text-color-muted, #656d76); font-size: 12px; }
+  .pet-message { min-height: 20px; margin: 4px 0 0; color: var(--text-color-muted, #656d76); }
   details {
     margin: 18px auto 0; max-width: 290px; text-align: left;
     color: var(--text-color-muted, #656d76);
     font-size: 12px;
   }
   summary { cursor: pointer; }
+  #legend summary, .settings summary { text-align: center; }
+  .settings label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+  .settings select, .settings input[type="text"], .settings button { color: inherit; background: var(--background-color-default, #fff); border: 1px solid var(--border-color-default, #d0d7de); border-radius: 4px; padding: 4px; }
+  .birthday-controls { display: flex; gap: 6px; align-items: center; }
+  .birthday-controls input { width: 65px; }
+  .birthday-help { margin: 6px 0 0; }
+  .theme-note { margin: 8px 0 0; }
+  .season { display: none; }
+  [data-theme="christmas"] .christmas,
+  [data-theme="halloween"] .halloween,
+  [data-theme="easter"] .easter,
+  [data-theme="newyear"] .newyear,
+  [data-theme="valentines"] .valentines,
+  [data-theme="pride"] .pride,
+  [data-theme="birthday"] .birthday { display: block; }
+  #settings-error { color: var(--true-color-red, #bf513d); }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; }
   dt { display: flex; align-items: center; gap: 7px; color: var(--text-color-default, #1f2328); font-weight: var(--font-weight-semibold, 600); }
   dd { margin: 0; }
@@ -64,7 +107,32 @@
   @keyframes wave { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
   @keyframes blink { 0%, 45%, 49%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.1); } }
   @keyframes celebrate { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-10px) rotate(3deg); } }
-  @keyframes nibble { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+  @keyframes snack {
+    0%, 15%, 50%, 100% { transform: translateY(0); }
+    20%, 30%, 40% { transform: translateY(-8px); }
+    25%, 35%, 45% { transform: translateY(-3px); }
+  }
+  @keyframes snack-arm {
+    0%, 15%, 50%, 100% { transform: rotate(0); }
+    20%, 30%, 40% { transform: rotate(-12deg); }
+    25%, 35%, 45% { transform: rotate(-5deg); }
+  }
+  @keyframes idle-tail {
+    0%, 55%, 100% { transform: rotate(-3deg); }
+    60%, 70% { transform: rotate(7deg); }
+    65%, 75% { transform: rotate(-6deg); }
+  }
+  @keyframes check-work { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes check-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  @keyframes busy { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+  @keyframes gears { to { transform: rotate(360deg); } }
+  @keyframes waiting { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+  @keyframes hourglass { 0%, 65%, 100% { transform: rotate(0); } 80%, 90% { transform: rotate(180deg); } }
+  @keyframes startled {
+    0%, 70%, 100% { transform: translateX(0); }
+    75%, 85% { transform: translateX(-5px); }
+    80%, 90% { transform: translateX(5px); }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
 </head>
@@ -72,7 +140,7 @@
 <main>
   <h1>Agent Squirrel</h1>
   <p class="subtitle">A little companion for your session</p>
-  <div class="scene">
+  <button class="scene" type="button" aria-label="Pet Agent Squirrel">
     <svg viewBox="0 0 340 300" role="img" aria-label="A pixel art squirrel">
       <g class="tail">
         <path d="M150 240H90v-10H80v-10H70v-20H60v-70h10v-20h10v-10h50v10h10v20h-10v10h-20v-10H90v10H80v30h10v10h10v10h20v-10h30z" fill="#864021"/>
@@ -92,20 +160,116 @@
         <path d="M185 155h10v10h-10z" fill="#70402e"/>
         <path d="M140 200h20v20h-20z" fill="#a94f2f"/>
         <g class="arm"><path d="M210 190h20v10h10v20h-20v-10h-10z" fill="#a94f2f"/><path d="M220 200h10v10h-10z" fill="#d68046"/></g>
+        <g class="season christmas">
+          <path d="M145 105h90v10h-90z" fill="#fff3e8"/>
+          <path d="M155 95h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20z" fill="#c94b46"/>
+          <path d="M195 55h15v15h-15z" fill="#fff3e8"/>
+        </g>
+        <g class="season halloween">
+          <path d="M135 105h110v10H135zm20-10h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm10-10h10v10h-10z" fill="#4a3655"/>
+          <path d="M155 95h70v10h-70z" fill="#dc9542"/>
+        </g>
+        <g class="season easter">
+          <path d="M150 105V55h10V45h10v60zm50 0V45h10V35h10v70z" fill="#f2e4d7"/>
+          <path d="M160 65h10v30h-10zm50-10h10v40h-10z" fill="#eaaeb9"/>
+          <path d="M150 100h70v10h-70z" fill="#c9a8d1"/>
+        </g>
+        <g class="season newyear">
+          <path d="M155 105h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#597eb8"/>
+          <path d="M175 95h10v10h-10zm20-10h10v10h-10zm-5-30h10v10h-10z" fill="#eacb65"/>
+        </g>
+        <g class="season valentines">
+          <path d="M172 185h10v-5h10v5h10v10h-10v10h-10v-10h-10z" fill="#c94b65"/>
+        </g>
+        <g class="season pride">
+          <path d="M150 180h70v4h-70z" fill="#d94a4a"/>
+          <path d="M150 184h70v4h-70z" fill="#e69338"/>
+          <path d="M150 188h70v4h-70z" fill="#e8c84b"/>
+          <path d="M150 192h70v4h-70z" fill="#55a666"/>
+          <path d="M150 196h70v4h-70z" fill="#578fbd"/>
+          <path d="M150 200h70v4h-70z" fill="#9273b0"/>
+        </g>
+        <g class="season birthday">
+          <path d="M155 105h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#ce6f9d"/>
+          <path d="M175 95h10v10h-10zm20-10h10v10h-10zm-5-30h10v10h-10z" fill="#f3d577"/>
+        </g>
+      </g>
+      <g class="season christmas" fill="#82aeb6">
+        <path d="M90 45h5v20h-5zm-7 7h20v5H83zm165 0h5v20h-5zm-7 7h20v5h-20z"/>
+      </g>
+      <g class="season halloween">
+        <path d="M65 225h40v25H65z" fill="#d77729"/><path d="M80 215h10v10H80z" fill="#718452"/>
+        <path d="M70 230h5v5h-5zm25 0h5v5h-5zm-20 10h20v5H75z" fill="#65412c"/>
+      </g>
+      <g class="season easter">
+        <path d="M75 220h20v5h5v20h-5v5H75v-5h-5v-20h5z" fill="#a8c9d6"/>
+        <path d="M70 230h30v5H70zm5 10h20v5H75z" fill="#f5d6a5"/>
+      </g>
+      <g class="season newyear">
+        <path d="M75 50h5v30h-5zm-12 12h30v5H63zm190 0h5v30h-5zm-12 12h30v5h-30z" fill="#e1ae40"/>
+        <path d="M95 85h5v5h-5zm140-50h5v5h-5z" fill="#dc8299"/>
+      </g>
+      <g class="season valentines" fill="#d56875">
+        <path d="M80 60h10v-10h10v10h10v10h-10v10H90V70H80zm175 15h8v-8h8v8h8v8h-8v8h-8v-8h-8z"/>
+      </g>
+      <g class="season pride">
+        <path d="M65 225h40v4H65z" fill="#d94a4a"/><path d="M65 229h40v4H65z" fill="#e69338"/><path d="M65 233h40v4H65z" fill="#e8c84b"/><path d="M65 237h40v4H65z" fill="#55a666"/><path d="M65 241h40v4H65z" fill="#578fbd"/><path d="M65 245h40v4H65z" fill="#9273b0"/>
+      </g>
+      <g class="season birthday">
+        <path d="M70 230h40v20H70z" fill="#d885a2"/><path d="M70 225h40v8H70z" fill="#fff0d6"/>
+        <path d="M85 215h5v10h-5z" fill="#80a9c2"/><path d="M85 210h5v5h-5z" fill="#e9b33a"/>
+        <path d="M85 65h6v6h-6zm160 0h6v6h-6z" fill="#e9b33a"/>
       </g>
       <g class="prop magnifier"><g id="icon-magnifier"><path d="M230 135h30v10h10v30h-10v10h-30v-10h-10v-30h10zm30 40h10v10h10v10h10v10h-10v-10h-10v-10h-10z" fill="#46695b"/><path d="M230 145h30v30h-30z" fill="#e1f4ed"/></g></g>
       <g class="prop book"><g id="icon-book"><path d="M110 210h30v10h10v-10h30v30h-30v10h-10v-10h-30z" fill="#6b795c"/><path d="M120 220h20v10h-20zm30 0h20v10h-20z" fill="#fff3d4"/></g></g>
       <g class="prop laptop"><g id="icon-laptop"><path d="M120 210h100v30h10v10H110v-10h10z" fill="#455965"/><path d="M130 220h80v20h-80z" fill="#718596"/></g></g>
       <g class="prop check"><g id="icon-check"><path d="M225 140h50v50h-50z" fill="#508e56"/><path d="M235 150h30v30h-30z" fill="#e5f4dd"/><path d="M235 160h10v10h-10zm10 10h10v10h-10zm10-10h10v10h-10z" fill="#508e56"/></g></g>
+      <g class="prop gear"><g id="icon-gear"><path d="M245 130h20v8h8v7h7v20h-7v7h-8v8h-20v-8h-8v-7h-7v-20h7v-7h8z" fill="#59758b"/><path d="M247 147h16v16h-16z" fill="#e1e9ed"/></g></g>
+      <g class="prop hourglass"><g id="icon-hourglass"><path d="M230 135h40v10h-5v10h-5v10h5v10h5v10h-40v-10h5v-10h5v-10h-5v-10h-5z" fill="#84613a"/><path d="M240 145h20v10h-5v10h5v10h-20v-10h5v-10h-5z" fill="#fff1d2"/><path d="M245 150h10v5h-10zm0 20h10v5h-10z" fill="#d9a13f"/></g></g>
       <g class="prop alert"><g id="icon-alert"><path d="M225 140h50v50h-50z" fill="#bf6a3b"/><path d="M235 150h30v30h-30z" fill="#fff1d2"/><path d="M245 150h10v20h-10zm0 25h10v5h-10z" fill="#bf6a3b"/></g></g>
       <g class="prop stars"><g id="icon-stars" fill="#e9b33a"><path d="M85 80h10v10h10v10H95v10H85v-10H75V90h10zm170 0h10v10h10v10h-10v10h-10v-10h-10V90h10z"/></g></g>
       <g class="prop thought"><g id="icon-thought" fill="#829f87"><path d="M240 110h10v10h-10zm10-20h10v10h-10zm10-20h30v20h-30z"/></g></g>
       <g class="prop acorn"><g id="icon-acorn"><path d="M180 190h20v10h10v20h-10v10h-20v-10h-10v-20h10z" fill="#864021"/><path d="M180 200h20v20h-20z" fill="#d99651"/><path d="M180 190h20v10h-20zm5-10h10v10h-10z" fill="#6b795c"/></g></g>
+      <g class="hearts" fill="#d56875"><path d="M255 95h10v-10h10v10h10v10h-10v10h-10v-10h-10z M85 65h7v-7h7v7h7v7h-7v7h-7v-7h-7z"/></g>
     </svg>
-  </div>
+  </button>
   <div class="status" role="status"><span class="dot"></span><span id="label">Waiting for a task</span></div>
+  <p class="parallel" id="parallel" aria-live="polite"></p>
+  <p class="collection"><svg class="collection-icon" viewBox="170 180 40 50" aria-hidden="true"><use href="#icon-acorn"/></svg> Acorns this session: <span id="acorn-count">0</span></p>
+  <p class="pet-message" id="pet-message" aria-live="polite"></p>
   <p class="note" id="connection">Based on observable session activity.</p>
-  <details>
+  <details class="settings">
+    <summary>Companion settings</summary>
+    <label for="speed">Animation speed
+      <select id="speed" disabled>
+        <option value="slow">Slow</option>
+        <option value="normal">Normal</option>
+        <option value="fast">Fast</option>
+        <option value="off">Off</option>
+      </select>
+    </label>
+    <label for="theme">Theme
+      <select id="theme" disabled>
+        <option value="auto">Automatic</option>
+        <option value="classic">Classic</option>
+        <option value="christmas">Christmas</option>
+        <option value="halloween">Halloween</option>
+        <option value="easter">Easter</option>
+        <option value="newyear">New Year</option>
+        <option value="valentines">Valentine's Day</option>
+        <option value="pride">Pride</option>
+        <option value="birthday">Birthday</option>
+      </select>
+    </label>
+    <p class="theme-note" id="theme-note"></p>
+    <label for="birthday">Birthday
+      <span class="birthday-controls"><input id="birthday" type="text" placeholder="MM-DD" maxlength="5" aria-describedby="birthday-help" disabled><button id="save-birthday" type="button" disabled>Save</button></span>
+    </label>
+    <p class="birthday-help" id="birthday-help">Optional month and day. Clear and save to remove.</p>
+    <label for="show-legend">Show icon legend <input id="show-legend" type="checkbox" disabled></label>
+    <p id="settings-error" role="status"></p>
+  </details>
+  <details id="legend">
     <summary>What do the icons mean?</summary>
     <dl>
       <dt><svg class="legend-icon" viewBox="235 65 60 60" aria-hidden="true"><use href="#icon-thought"/></svg>Thought bubble</dt><dd>Thinking</dd>
@@ -113,6 +277,8 @@
       <dt><svg class="legend-icon" viewBox="110 205 70 50" aria-hidden="true"><use href="#icon-book"/></svg>Book</dt><dd>Reading</dd>
       <dt><svg class="legend-icon" viewBox="110 205 120 50" aria-hidden="true"><use href="#icon-laptop"/></svg>Laptop</dt><dd>Making changes</dd>
       <dt><svg class="legend-icon" viewBox="225 140 50 50" aria-hidden="true"><use href="#icon-check"/></svg>Check mark</dt><dd>Checking the work</dd>
+      <dt><svg class="legend-icon" viewBox="230 130 50 50" aria-hidden="true"><use href="#icon-gear"/></svg>Gear</dt><dd>Hard at work</dd>
+      <dt><svg class="legend-icon" viewBox="225 135 50 50" aria-hidden="true"><use href="#icon-hourglass"/></svg>Hourglass</dt><dd>Waiting for permission</dd>
       <dt><svg class="legend-icon" viewBox="225 140 50 50" aria-hidden="true"><use href="#icon-alert"/></svg>Exclamation mark</dt><dd>Something needs attention</dd>
       <dt><svg class="legend-icon" viewBox="75 80 30 30" aria-hidden="true"><use href="#icon-stars"/></svg>Stars</dt><dd>Work is done</dd>
       <dt><svg class="legend-icon" viewBox="170 180 40 50" aria-hidden="true"><use href="#icon-acorn"/></svg>Acorn</dt><dd>Taking a snack break</dd>
@@ -121,10 +287,100 @@
 </main>
 <script>
   const source = new EventSource("/events");
+  const speed = document.getElementById("speed");
+  const theme = document.getElementById("theme");
+  const birthday = document.getElementById("birthday");
+  const saveBirthday = document.getElementById("save-birthday");
+  const showLegend = document.getElementById("show-legend");
+  const settingsError = document.getElementById("settings-error");
+  let saving = false;
+  let birthdayDirty = false;
+  let petTimer;
+  document.querySelector(".scene").addEventListener("click", () => {
+    document.body.dataset.petted = "true";
+    document.getElementById("pet-message").textContent = "Squirrel is happy!";
+    clearTimeout(petTimer);
+    petTimer = setTimeout(() => {
+      delete document.body.dataset.petted;
+      document.getElementById("pet-message").textContent = "";
+    }, 1800);
+  });
+  function applySettings(settings) {
+    speed.value = settings.speed;
+    theme.value = settings.theme;
+    if (!birthdayDirty) birthday.value = settings.birthday;
+    showLegend.checked = settings.showLegend;
+    document.body.dataset.speed = settings.speed;
+    document.body.dataset.theme = settings.activeTheme;
+    const themeNames = { classic: "Classic", christmas: "Christmas", halloween: "Halloween", easter: "Easter", newyear: "New Year", valentines: "Valentine's Day", pride: "Pride", birthday: "Birthday" };
+    document.getElementById("theme-note").textContent = settings.theme === "auto"
+      ? `Current theme: ${themeNames[settings.activeTheme]}`
+      : "";
+    document.getElementById("legend").hidden = !settings.showLegend;
+  }
+  async function loadSettings() {
+    if (saving) return;
+    try {
+      const response = await fetch("/settings", { cache: "no-store" });
+      if (!response.ok) throw new Error("Cannot load settings");
+      if (saving) return;
+      const settings = await response.json();
+      if (saving) return;
+      applySettings(settings);
+      speed.disabled = false;
+      theme.disabled = false;
+      birthday.disabled = false;
+      saveBirthday.disabled = false;
+      showLegend.disabled = false;
+      settingsError.textContent = "";
+    } catch {
+      settingsError.textContent = "Could not load companion settings. Retrying…";
+    }
+  }
+  async function saveSetting(key, value) {
+    saving = true;
+    speed.disabled = true;
+    theme.disabled = true;
+    birthday.disabled = true;
+    saveBirthday.disabled = true;
+    showLegend.disabled = true;
+    let failure = "";
+    try {
+      const response = await fetch("/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Squirrel-Token": document.querySelector('meta[name="squirrel-token"]').content },
+        body: JSON.stringify({ key, value }),
+      });
+      if (!response.ok) {
+        failure = key === "birthday" && response.status === 400
+          ? "Enter a valid birthday as MM-DD, or leave it blank."
+          : "Could not save companion settings.";
+        throw new Error(failure);
+      }
+      if (key === "birthday") birthdayDirty = false;
+      applySettings(await response.json());
+      settingsError.textContent = "";
+    } catch {
+      if (!failure) failure = "Could not save companion settings.";
+    } finally {
+      saving = false;
+      await loadSettings();
+      if (failure) settingsError.textContent = failure;
+    }
+  }
+  speed.addEventListener("change", () => saveSetting("speed", speed.value));
+  theme.addEventListener("change", () => saveSetting("theme", theme.value));
+  birthday.addEventListener("input", () => { birthdayDirty = true; });
+  saveBirthday.addEventListener("click", () => saveSetting("birthday", birthday.value.trim()));
+  showLegend.addEventListener("change", () => saveSetting("showLegend", showLegend.checked));
+  loadSettings();
+  setInterval(loadSettings, 5000);
   source.onmessage = event => {
     const state = JSON.parse(event.data);
     document.body.dataset.activity = state.activity;
     document.getElementById("label").textContent = state.label;
+    document.getElementById("acorn-count").textContent = state.acorns;
+    document.getElementById("parallel").textContent = state.activeTools > 1 ? `${state.activeTools} activities in progress` : "";
     document.getElementById("connection").textContent = "Based on observable session activity.";
   };
   source.onerror = () => { document.getElementById("connection").textContent = "Reconnecting to session activity…"; };

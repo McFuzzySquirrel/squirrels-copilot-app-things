@@ -1,55 +1,24 @@
-import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { createCanvas, joinSession } from "@microsoft/copilot-sdk/extension";
 import { Activity } from "./activity.mjs";
+import { startServer } from "./server.mjs";
+import { Storage } from "./storage.mjs";
 
-const page = await readFile(new URL("./squirrel.html", import.meta.url));
+const page = await readFile(new URL("./squirrel.html", import.meta.url), "utf8");
 const activity = new Activity();
 const servers = new Map();
 const listeners = new Set();
+let store;
 
-function broadcast() {
-    const message = `data: ${JSON.stringify(activity.status())}\n\n`;
-    for (const response of listeners) response.write(message);
+function getStatus() {
+    return { ...activity.status(), acorns: store.collection().acorns };
 }
 
-async function startServer() {
-    const clients = new Set();
-    const server = createServer((request, response) => {
-        if (request.method !== "GET") {
-            response.writeHead(405, { Allow: "GET" }).end();
-        } else if (request.url === "/") {
-            response.writeHead(200, {
-                "Content-Type": "text/html; charset=utf-8",
-                "Cache-Control": "no-store",
-                "X-Content-Type-Options": "nosniff",
-            });
-            response.end(page);
-        } else if (request.url === "/events") {
-            response.writeHead(200, {
-                "Content-Type": "text/event-stream",
-                "Cache-Control": "no-cache, no-transform",
-                Connection: "keep-alive",
-                "X-Content-Type-Options": "nosniff",
-            });
-            response.write(`data: ${JSON.stringify(activity.status())}\n\n`);
-            listeners.add(response);
-            clients.add(response);
-            response.on("close", () => {
-                listeners.delete(response);
-                clients.delete(response);
-            });
-        } else {
-            response.writeHead(404).end();
-        }
-    });
-    await new Promise((resolve, reject) => {
-        server.once("error", reject);
-        server.listen(0, "127.0.0.1", resolve);
-    });
-    const address = server.address();
-    if (!address || typeof address === "string") throw new Error("Missing loopback server address");
-    return { server, clients, url: `http://127.0.0.1:${address.port}/` };
+function broadcast() {
+    const message = `data: ${JSON.stringify(getStatus())}\n\n`;
+    for (const response of listeners) response.write(message);
 }
 
 const session = await joinSession({
@@ -62,12 +31,12 @@ const session = await joinSession({
             name: "get_status",
             description: "Get the squirrel's current activity.",
             inputSchema: { type: "object", properties: {}, additionalProperties: false },
-            handler: () => activity.status(),
+            handler: () => getStatus(),
         }],
         open: async ({ instanceId }) => {
             let entry = servers.get(instanceId);
             if (!entry) {
-                entry = await startServer();
+                entry = await startServer(page, store, getStatus, listeners);
                 servers.set(instanceId, entry);
             }
             return { title: "Agent Squirrel", url: entry.url };
@@ -82,10 +51,22 @@ const session = await joinSession({
     })] },
 });
 
+const copilotHome = process.env.COPILOT_HOME || join(homedir(), ".copilot");
+if (!/^[a-zA-Z0-9._-]+$/.test(session.sessionId)) throw new Error("Invalid session ID");
+const workspace = session.workspacePath || join(copilotHome, "session-state", session.sessionId);
+store = new Storage(join(copilotHome, "extensions", "agent-squirrel", "artifacts"), join(workspace, "files"));
+
 for (const type of ["user.message", "assistant.turn_start", "tool.execution_start",
-    "tool.execution_complete", "session.error", "session.idle"]) {
+    "tool.execution_complete", "permission.requested", "permission.completed",
+    "session.error", "session.idle", "session.autopilot_stopped"]) {
     session.on(type, event => {
-        activity.handle(event);
-        broadcast();
+        try {
+            activity.handle(event);
+            store.observe(event);
+            broadcast();
+        } catch (error) {
+            console.error("Agent Squirrel activity error:", error);
+            void session.log("Agent Squirrel could not save or update its activity.", { level: "error" });
+        }
     });
 }

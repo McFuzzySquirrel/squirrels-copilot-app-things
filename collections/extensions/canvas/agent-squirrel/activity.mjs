@@ -5,6 +5,7 @@ const labels = {
     reading: "Reading up",
     writing: "Making changes",
     testing: "Checking the work",
+    waiting: "Waiting for permission",
     working: "Hard at work",
     error: "Something needs attention",
     done: "All done!",
@@ -22,20 +23,25 @@ function classify(data) {
 
 export class Activity {
     #active = new Map();
+    #permissions = new Set();
     #state = "idle";
-    #failed = false;
+    #sessionError = false;
 
     status() {
-        return { activity: this.#state, label: labels[this.#state] };
+        const activity = this.#permissions.size ? "waiting" : this.#state;
+        return { activity, label: labels[activity], activeTools: this.#active.size };
     }
 
     handle(event) {
         switch (event.type) {
             case "user.message":
-                this.#failed = false;
-                this.#state = "thinking";
+                if (event.agentId) break;
+                this.#sessionError = false;
+                if (!this.#active.size) this.#state = "thinking";
                 break;
             case "assistant.turn_start":
+                if (event.agentId) break;
+                this.#sessionError = false;
                 if (!this.#active.size) this.#state = "thinking";
                 break;
             case "tool.execution_start":
@@ -45,18 +51,25 @@ export class Activity {
             case "tool.execution_complete":
                 if (!this.#active.has(event.data.toolCallId)) break;
                 this.#active.delete(event.data.toolCallId);
-                this.#failed = !event.data.success;
                 this.#state = this.#active.size
                     ? Array.from(this.#active.values()).at(-1)
-                    : this.#failed ? "error" : "thinking";
+                    : !event.data.success ? "error" : "thinking";
+                break;
+            case "permission.requested":
+                if (!event.data.resolvedByHook) this.#permissions.add(event.data.requestId);
+                break;
+            case "permission.completed":
+                this.#permissions.delete(event.data.requestId);
                 break;
             case "session.error":
-                this.#failed = true;
+                if (event.agentId) break;
+                this.#sessionError = true;
                 this.#state = "error";
                 break;
             case "session.idle":
                 this.#active.clear();
-                this.#state = event.data.aborted ? "idle" : this.#failed ? "error" : "done";
+                this.#permissions.clear();
+                this.#state = event.data.aborted ? "idle" : this.#sessionError ? "error" : "done";
                 break;
         }
     }
