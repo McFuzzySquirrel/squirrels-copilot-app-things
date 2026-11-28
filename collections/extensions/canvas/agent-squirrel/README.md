@@ -4,9 +4,9 @@ A pixel-art squirrel that reacts to your GitHub Copilot session. It searches, re
 
 ![Animated showcase of Agent Squirrel's activity states, helpers, petting, and seasonal themes](screenshots/showcase.gif)
 
-| Taking a break | Searching |
-| --- | --- |
-| ![Agent Squirrel snacking on an acorn while waiting](screenshots/idle.png) | ![Agent Squirrel searching with a magnifying glass](screenshots/searching.png) |
+| Taking a break | Searching | Subagents at work |
+| --- | --- | --- |
+| ![Agent Squirrel snacking on an acorn while waiting](screenshots/idle.png) | ![Agent Squirrel searching with a magnifying glass](screenshots/searching.png) | ![Agent Squirrel with three differently colored subagent squirrels](screenshots/subagents.png) |
 
 These screenshots show example activity states.
 
