@@ -26,10 +26,15 @@
   .scene:focus-visible { outline: 2px solid var(--color-focus-outline, #0969da); outline-offset: 4px; }
   svg { display: block; width: 100%; }
   svg { shape-rendering: crispEdges; }
-  body { --motion: 1; }
+  body {
+    --motion: 1;
+    --helper-tail-animation: helper-tail calc(6s * var(--motion)) steps(2) infinite;
+    --helper-blink-animation: helper-blink calc(5s * var(--motion)) steps(1) infinite;
+  }
   body[data-speed="slow"] { --motion: 1.7; }
   body[data-speed="fast"] { --motion: .6; }
-  body[data-speed="off"] .scene * { animation: none !important; }
+  body[data-speed="off"] { --helper-tail-animation: none; --helper-blink-animation: none; }
+  body[data-speed="off"] .scene *, body[data-speed="off"] .helpers * { animation: none !important; }
   .tail { transform-origin: 145px 220px; animation: tail calc(2.4s * var(--motion)) steps(2) infinite alternate; }
   .squirrel { transform-origin: 190px 250px; animation: breathe calc(2s * var(--motion)) steps(2) infinite alternate; }
   .arm { transform-origin: 200px 200px; animation: wave calc(1s * var(--motion)) steps(2) infinite alternate; }
@@ -41,8 +46,7 @@
   [data-activity="testing"] .check,
   [data-activity="working"] .gear,
   [data-activity="waiting"] .hourglass,
-  [data-activity="error"] .alert,
-  [data-activity="done"] .stars { display: block; }
+  [data-activity="error"] .alert { display: block; }
   [data-activity="idle"] .acorn,
   [data-activity="done"] .acorn { display: block; }
   .scene .acorn { animation: snack calc(7s * var(--motion)) steps(2) infinite; }
@@ -57,7 +61,6 @@
   [data-activity="working"] .gear { animation: gears calc(3s * var(--motion)) steps(8) infinite; transform-origin: 255px 155px; }
   [data-activity="waiting"] .squirrel { animation: waiting calc(2s * var(--motion)) steps(2) infinite; }
   [data-activity="waiting"] .hourglass { animation: hourglass calc(3s * var(--motion)) steps(2) infinite; transform-origin: 250px 165px; }
-  [data-activity="done"] .squirrel { animation: celebrate calc(.55s * var(--motion)) steps(2) 3 alternate; }
   [data-activity="error"] .squirrel { animation: startled calc(2.8s * var(--motion)) steps(2) infinite; }
   [data-activity="thinking"] .thought { display: block; }
   .scene .hearts { display: none; }
@@ -75,6 +78,17 @@
   .collection { margin: 12px 0 0; font-weight: var(--font-weight-semibold, 600); }
   .collection-icon { display: inline-block; width: 18px; height: 22px; vertical-align: middle; }
   .parallel { margin: 5px 0 0; color: var(--text-color-muted, #656d76); font-size: 12px; }
+  .helpers { margin: -8px auto 12px; color: var(--text-color-muted, #656d76); font-size: 12px; }
+  .helpers[hidden] { display: none; }
+  .helper-row { display: flex; justify-content: center; align-items: end; gap: 5px; }
+  .helper { width: 52px; height: 50px; animation: helper-step calc(1.2s * var(--motion)) steps(2) infinite alternate; }
+  .helper[hidden] { display: none; }
+  .helper-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .helper:nth-child(2) { animation-delay: -.4s; --helper-delay: -1.6s; }
+  .helper:nth-child(3) { animation-delay: -.8s; --helper-delay: -3.2s; }
+  .helper-tail { transform-origin: 40px 75px; animation: var(--helper-tail-animation); animation-delay: var(--helper-delay, 0s); }
+  .helper-eyes { transform-origin: 55px 38px; animation: var(--helper-blink-animation); animation-delay: var(--helper-delay, 0s); }
+  .helper-count { margin: 0; }
   .pet-message { min-height: 20px; margin: 4px 0 0; color: var(--text-color-muted, #656d76); }
   details {
     margin: 18px auto 0; max-width: 290px; text-align: left;
@@ -125,6 +139,9 @@
   @keyframes check-work { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes check-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
   @keyframes busy { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+  @keyframes helper-step { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+  @keyframes helper-tail { 0%, 75%, 100% { transform: rotate(0); } 80%, 90% { transform: rotate(8deg); } 85%, 95% { transform: rotate(-5deg); } }
+  @keyframes helper-blink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.2); } }
   @keyframes gears { to { transform: rotate(360deg); } }
   @keyframes waiting { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
   @keyframes hourglass { 0%, 65%, 100% { transform: rotate(0); } 80%, 90% { transform: rotate(180deg); } }
@@ -133,7 +150,10 @@
     75%, 85% { transform: translateX(-5px); }
     80%, 90% { transform: translateX(5px); }
   }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    body { --helper-tail-animation: none; --helper-blink-animation: none; }
+    *, *::before, *::after { animation: none !important; }
+  }
 </style>
 </head>
 <body data-activity="idle">
@@ -227,12 +247,36 @@
       <g class="prop gear"><g id="icon-gear"><path d="M245 130h20v8h8v7h7v20h-7v7h-8v8h-20v-8h-8v-7h-7v-20h7v-7h8z" fill="#59758b"/><path d="M247 147h16v16h-16z" fill="#e1e9ed"/></g></g>
       <g class="prop hourglass"><g id="icon-hourglass"><path d="M230 135h40v10h-5v10h-5v10h5v10h5v10h-40v-10h5v-10h5v-10h-5v-10h-5z" fill="#84613a"/><path d="M240 145h20v10h-5v10h5v10h-20v-10h5v-10h-5z" fill="#fff1d2"/><path d="M245 150h10v5h-10zm0 20h10v5h-10z" fill="#d9a13f"/></g></g>
       <g class="prop alert"><g id="icon-alert"><path d="M225 140h50v50h-50z" fill="#bf6a3b"/><path d="M235 150h30v30h-30z" fill="#fff1d2"/><path d="M245 150h10v20h-10zm0 25h10v5h-10z" fill="#bf6a3b"/></g></g>
-      <g class="prop stars"><g id="icon-stars" fill="#e9b33a"><path d="M85 80h10v10h10v10H95v10H85v-10H75V90h10zm170 0h10v10h10v10h-10v10h-10v-10h-10V90h10z"/></g></g>
       <g class="prop thought"><g id="icon-thought" fill="#829f87"><path d="M240 110h10v10h-10zm10-20h10v10h-10zm10-20h30v20h-30z"/></g></g>
       <g class="prop acorn"><g id="icon-acorn"><path d="M180 190h20v10h10v20h-10v10h-20v-10h-10v-20h10z" fill="#864021"/><path d="M180 200h20v20h-20z" fill="#d99651"/><path d="M180 190h20v10h-20zm5-10h10v10h-10z" fill="#6b795c"/></g></g>
       <g class="hearts" fill="#d56875"><path d="M255 95h10v-10h10v10h10v10h-10v10h-10v-10h-10z M85 65h7v-7h7v7h7v7h-7v7h-7v-7h-7z"/></g>
     </svg>
   </button>
+  <div class="helpers" id="helpers" hidden>
+    <div class="helper-row" aria-hidden="true">
+      <svg class="helper" viewBox="0 0 100 100" style="--fur: #ad7952; --outline: #70452d; --light: #e4bc91"></svg>
+      <svg class="helper" viewBox="0 0 100 100" style="--fur: #9a9690; --outline: #5b5754; --light: #d6cec2"></svg>
+      <svg class="helper" viewBox="0 0 100 100" style="--fur: #ce9864; --outline: #875738; --light: #f0d2a6"></svg>
+      <svg class="helper-defs" aria-hidden="true">
+        <symbol id="helper-squirrel" viewBox="0 0 100 100">
+          <g class="helper-tail">
+            <path d="M43 85H21v-5H11V65H6V35h5V25h10V20h15v5h5v15H31V30H21v10h-5v20h5v5h22z" fill="var(--outline)"/>
+            <path d="M38 80H21v-5h-5V65h-5V35h5V30h15v5H21v5h-5v20h5v10h17z" fill="var(--fur)"/>
+          </g>
+          <path d="M40 55h35v5h5v25H35V60h5z" fill="var(--outline)"/>
+          <path d="M40 60h35v20H40z" fill="var(--fur)"/>
+          <path d="M50 65h15v15H50z" fill="var(--light)"/>
+          <path d="M35 20h10v5h20v-5h10v15h5v20h-5v5H35v-5h-5V35h5z" fill="var(--outline)"/>
+          <path d="M40 30h30v5h5v20H35V35h5z" fill="var(--fur)"/>
+          <path d="M45 45h20v10H45z" fill="var(--light)"/>
+          <path class="helper-eyes" d="M42 35h5v5h-5zm20 0h5v5h-5z" fill="#38261e"/>
+          <path d="M52 47h5v5h-5z" fill="#38261e"/>
+        </symbol>
+      </svg>
+      <span id="helper-extra"></span>
+    </div>
+    <p class="helper-count" id="helper-count" aria-live="polite"></p>
+  </div>
   <div class="status" role="status"><span class="dot"></span><span id="label">Waiting for a task</span></div>
   <p class="parallel" id="parallel" aria-live="polite"></p>
   <p class="collection"><svg class="collection-icon" viewBox="170 180 40 50" aria-hidden="true"><use href="#icon-acorn"/></svg> Acorns this session: <span id="acorn-count">0</span></p>
@@ -280,12 +324,15 @@
       <dt><svg class="legend-icon" viewBox="230 130 50 50" aria-hidden="true"><use href="#icon-gear"/></svg>Gear</dt><dd>Hard at work</dd>
       <dt><svg class="legend-icon" viewBox="225 135 50 50" aria-hidden="true"><use href="#icon-hourglass"/></svg>Hourglass</dt><dd>Waiting for permission</dd>
       <dt><svg class="legend-icon" viewBox="225 140 50 50" aria-hidden="true"><use href="#icon-alert"/></svg>Exclamation mark</dt><dd>Something needs attention</dd>
-      <dt><svg class="legend-icon" viewBox="75 80 30 30" aria-hidden="true"><use href="#icon-stars"/></svg>Stars</dt><dd>Work is done</dd>
-      <dt><svg class="legend-icon" viewBox="170 180 40 50" aria-hidden="true"><use href="#icon-acorn"/></svg>Acorn</dt><dd>Taking a snack break</dd>
+      <dt><svg class="legend-icon" viewBox="170 180 40 50" aria-hidden="true"><use href="#icon-acorn"/></svg>Acorn</dt><dd>Taking a snack break or finished work</dd>
     </dl>
   </details>
 </main>
 <script>
+  const helperParts = document.getElementById("helper-squirrel").children;
+  document.querySelectorAll(".helper").forEach(helper => {
+    helper.append(...Array.from(helperParts, part => part.cloneNode(true)));
+  });
   const source = new EventSource("/events");
   const speed = document.getElementById("speed");
   const theme = document.getElementById("theme");
@@ -381,6 +428,11 @@
     document.getElementById("label").textContent = state.label;
     document.getElementById("acorn-count").textContent = state.acorns;
     document.getElementById("parallel").textContent = state.activeTools > 1 ? `${state.activeTools} activities in progress` : "";
+    const count = state.activeSubagents;
+    document.getElementById("helpers").hidden = count === 0;
+    document.querySelectorAll(".helper").forEach((helper, index) => { helper.toggleAttribute("hidden", index >= count); });
+    document.getElementById("helper-extra").textContent = count > 3 ? `+${count - 3}` : "";
+    document.getElementById("helper-count").textContent = count === 1 ? "1 subagent at work" : `${count} subagents at work`;
     document.getElementById("connection").textContent = "Based on observable session activity.";
   };
   source.onerror = () => { document.getElementById("connection").textContent = "Reconnecting to session activity…"; };

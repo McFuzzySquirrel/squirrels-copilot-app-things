@@ -12,6 +12,11 @@ const servers = new Map();
 const listeners = new Set();
 let store;
 
+const settingsStore = {
+    settings: () => store.settings(),
+    setSetting: (key, value) => store.setSetting(key, value),
+};
+
 function getStatus() {
     return { ...activity.status(), acorns: store.collection().acorns };
 }
@@ -36,7 +41,7 @@ const session = await joinSession({
         open: async ({ instanceId }) => {
             let entry = servers.get(instanceId);
             if (!entry) {
-                entry = await startServer(page, store, getStatus, listeners);
+                entry = await startServer(page, settingsStore, getStatus, listeners);
                 servers.set(instanceId, entry);
             }
             return { title: "Agent Squirrel", url: entry.url };
@@ -58,7 +63,8 @@ store = new Storage(join(copilotHome, "extensions", "agent-squirrel", "artifacts
 
 for (const type of ["user.message", "assistant.turn_start", "tool.execution_start",
     "tool.execution_complete", "permission.requested", "permission.completed",
-    "session.error", "session.idle", "session.autopilot_stopped"]) {
+    "session.error", "session.idle", "session.autopilot_stopped",
+    "subagent.started", "subagent.completed", "subagent.failed"]) {
     session.on(type, event => {
         try {
             activity.handle(event);

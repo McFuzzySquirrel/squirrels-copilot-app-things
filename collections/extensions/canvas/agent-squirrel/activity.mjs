@@ -24,16 +24,25 @@ function classify(data) {
 export class Activity {
     #active = new Map();
     #permissions = new Set();
+    #subagents = new Set();
     #state = "idle";
     #sessionError = false;
 
     status() {
         const activity = this.#permissions.size ? "waiting" : this.#state;
-        return { activity, label: labels[activity], activeTools: this.#active.size };
+        return { activity, label: labels[activity], activeTools: this.#active.size, activeSubagents: this.#subagents.size };
     }
 
     handle(event) {
+        if (event.checkpoint) return;
         switch (event.type) {
+            case "subagent.started":
+                this.#subagents.add(event.data.toolCallId);
+                break;
+            case "subagent.completed":
+            case "subagent.failed":
+                this.#subagents.delete(event.data.toolCallId);
+                break;
             case "user.message":
                 if (event.agentId) break;
                 this.#sessionError = false;

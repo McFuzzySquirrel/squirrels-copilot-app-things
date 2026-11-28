@@ -2,7 +2,7 @@
 
 A pixel-art squirrel that reacts to your GitHub Copilot session. It searches, reads, works, checks results, and enjoys an acorn when idle.
 
-![Animated showcase of Agent Squirrel's activity states, petting, and seasonal themes](screenshots/showcase.gif)
+![Animated showcase of Agent Squirrel's activity states, helpers, petting, and seasonal themes](screenshots/showcase.gif)
 
 | Taking a break | Searching |
 | --- | --- |
@@ -27,9 +27,11 @@ Choose **user** scope to make it available across sessions on your computer, **p
 
 Ask Copilot to **open Agent Squirrel**. Expand **What do the icons mean?** in the canvas to see the activity legend.
 
-The squirrel responds to observable session events, not the agent's private reasoning. It shows different icons for thinking, searching, reading, writing, testing, waiting for permission, working, errors, and task completion. Activity categories are approximate: for example, shell commands containing `test` or `lint` are classified as checks. The canvas also shows the number of parallel tool calls.
+The squirrel responds to observable session events, not the agent's private reasoning. It shows different icons for thinking, searching, reading, writing, testing, waiting for permission, working, and errors. When work is done, the status changes and the squirrel snacks on an acorn. Activity categories are approximate: for example, shell commands containing `test` or `lint` are classified as checks. The canvas also shows the number of parallel tool calls.
 
 Select the squirrel to pet it. It collects an acorn for each observed, non-aborted task completion. The count is separate for each session and survives extension restarts.
+
+When observable subagents are running, up to three differently colored little squirrels join in, blinking and twitching their tails. A count shows any extras. They leave when their run completes, fails, or is cancelled. Only runs observed since the extension started are shown, so reloading cannot recover already-running subagents.
 
 ### Companion settings
 
