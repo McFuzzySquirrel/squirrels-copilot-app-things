@@ -29,7 +29,7 @@ Ask Copilot to **open Agent Squirrel**. Expand **What do the icons mean?** in th
 
 The squirrel responds to observable session events, not the agent's private reasoning. It shows different icons for thinking, searching, reading, writing, testing, waiting for permission, working, and errors. While waiting or after finishing a task, it snacks on an acorn and occasionally takes a short walk. Seasonal themes add subtle animated scenery. Activity categories are approximate: for example, shell commands containing `test` or `lint` are classified as checks. The canvas also shows the number of parallel tool calls.
 
-Select the squirrel to pet it. It collects an acorn for each observed, non-aborted task completion. The count is separate for each session and survives extension restarts.
+Select the squirrel to pet it and drop a few decorative acorns. They disappear and don't affect the collection. The squirrel collects an acorn for each observed, non-aborted task completion; the count is separate for each session and survives extension restarts.
 
 When observable subagents are running, up to three differently colored little squirrels join in, blinking, twitching their tails, and occasionally walking. A count shows any extras. They leave when their run completes, fails, or is cancelled. Only runs observed since the extension started are shown, so reloading cannot recover already-running subagents.
 

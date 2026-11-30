@@ -84,6 +84,14 @@
   [data-activity="thinking"] .thought { display: block; }
   .scene .hearts { display: none; }
   body[data-petted="true"] .scene .hearts { display: block; }
+  .pet-acorns { display: none; }
+  body[data-petted="true"] .pet-acorns { display: block; }
+  .pet-acorn {
+    transform-box: fill-box; transform-origin: center;
+    animation: acorn-drop calc(.7s * var(--motion)) steps(8) both;
+  }
+  .pet-acorn:nth-child(2) { animation-delay: calc(.1s * var(--motion)); }
+  .pet-acorn:nth-child(3) { animation-delay: calc(.2s * var(--motion)); }
   body[data-petted="true"] .scene .squirrel { animation: celebrate calc(.35s * var(--motion)) steps(2) 4 alternate; }
   body[data-petted="true"] .scene .tail { animation: tail calc(.25s * var(--motion)) steps(2) infinite alternate; }
   .status {
@@ -162,6 +170,10 @@
   @keyframes stroll-profile { 0%, 94%, 100% { opacity: 0; } 65% { opacity: 1; } }
   @keyframes stroll-direction { 0%, 65%, 100% { transform: scaleX(1); } 82% { transform: scaleX(-1); } }
   @keyframes profile-leg { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+  @keyframes acorn-drop {
+    from { transform: translate(var(--drop-x), -70px) rotate(-12deg); }
+    to { transform: translate(0, 0) rotate(0); }
+  }
   @keyframes celebrate { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-10px) rotate(3deg); } }
   @keyframes snack {
     0%, 15%, 50%, 100% { transform: translateY(0); }
@@ -215,6 +227,11 @@
       <g class="scene-ground">
         <path d="M25 250h290v4H25z" fill="#829f87"/>
         <path d="M35 245h5v5h-5zm12-5h5v10h-5zm237 5h5v5h-5zm12-5h5v10h-5z" fill="#829f87"/>
+      </g>
+      <g class="pet-acorns" aria-hidden="true">
+        <g class="pet-acorn" style="--drop-x: 12px"><use href="#icon-acorn" transform="translate(-8 199) scale(.22)"/></g>
+        <g class="pet-acorn" style="--drop-x: -12px"><use href="#icon-acorn" transform="translate(48 199) scale(.22)"/></g>
+        <g class="pet-acorn" style="--drop-x: 12px"><use href="#icon-acorn" transform="translate(244 199) scale(.22)"/></g>
       </g>
       <g class="season christmas" fill="#82aeb6">
         <path class="weather" d="M40 40h5v5h5v5h-5v5h-5v-5h-5v-5h5zm245 35h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/>
@@ -493,6 +510,9 @@
   let petTimer;
   document.querySelector(".scene").addEventListener("click", () => {
     document.body.dataset.petted = "true";
+    document.querySelectorAll(".pet-acorn").forEach(acorn => {
+      acorn.getAnimations().forEach(animation => { animation.currentTime = 0; });
+    });
     document.getElementById("pet-message").textContent = "Squirrel is happy!";
     clearTimeout(petTimer);
     petTimer = setTimeout(() => {
