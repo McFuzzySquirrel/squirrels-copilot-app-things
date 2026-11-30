@@ -39,6 +39,25 @@
   .squirrel { transform-origin: 190px 250px; animation: breathe calc(2s * var(--motion)) steps(2) infinite alternate; }
   .arm { transform-origin: 200px 200px; animation: wave calc(1s * var(--motion)) steps(2) infinite alternate; }
   .eyes { transform-origin: 190px 145px; animation: blink calc(5s * var(--motion)) infinite; }
+  .scene-ground { opacity: .7; }
+  .weather { animation: drift calc(9s * var(--motion)) steps(8) infinite alternate; }
+  .weather-later { animation-delay: -4s; }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .stroll {
+    animation: stroll calc(18s * var(--motion)) steps(12) infinite;
+  }
+  .main-profile, .helper-profile { opacity: 0; }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-front,
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .idle-snack {
+    animation: stroll-front calc(18s * var(--motion)) steps(1) infinite;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-profile {
+    transform-origin: 190px 170px;
+    animation: stroll-profile calc(18s * var(--motion)) steps(1) infinite,
+      stroll-direction calc(18s * var(--motion)) steps(1) infinite;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-profile .profile-leg {
+    animation: profile-leg calc(.5s * var(--motion)) steps(2) infinite alternate;
+  }
   .scene .prop { display: none; }
   [data-activity="searching"] .magnifier,
   [data-activity="reading"] .book,
@@ -80,14 +99,27 @@
   .parallel { margin: 5px 0 0; color: var(--text-color-muted, #656d76); font-size: 12px; }
   .helpers { margin: -8px auto 12px; color: var(--text-color-muted, #656d76); font-size: 12px; }
   .helpers[hidden] { display: none; }
-  .helper-row { display: flex; justify-content: center; align-items: end; gap: 5px; }
-  .helper { width: 52px; height: 50px; animation: helper-step calc(1.2s * var(--motion)) steps(2) infinite alternate; }
+  .helper-row { display: flex; justify-content: center; align-items: end; gap: 12px; }
+  .helper {
+    width: 52px; height: 50px;
+    animation: helper-step calc(1.2s * var(--motion)) steps(2) infinite alternate,
+      helper-travel calc(14s * var(--motion)) steps(8) infinite;
+    animation-delay: var(--helper-step-delay, 0s), var(--helper-delay, 0s);
+  }
   .helper[hidden] { display: none; }
   .helper-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-  .helper:nth-child(2) { animation-delay: -.4s; --helper-delay: -1.6s; }
-  .helper:nth-child(3) { animation-delay: -.8s; --helper-delay: -3.2s; }
+  .helper:nth-child(2) { --helper-step-delay: -.4s; --helper-delay: -1.6s; }
+  .helper:nth-child(3) { --helper-step-delay: -.8s; --helper-delay: -3.2s; }
   .helper-tail { transform-origin: 40px 75px; animation: var(--helper-tail-animation); animation-delay: var(--helper-delay, 0s); }
   .helper-eyes { transform-origin: 55px 38px; animation: var(--helper-blink-animation); animation-delay: var(--helper-delay, 0s); }
+  .helper-front { animation: helper-front calc(14s * var(--motion)) steps(1) infinite; animation-delay: var(--helper-delay, 0s); }
+  .helper-profile {
+    transform-origin: 50px 50px;
+    animation: helper-profile calc(14s * var(--motion)) steps(1) infinite,
+      helper-direction calc(14s * var(--motion)) steps(1) infinite;
+    animation-delay: var(--helper-delay, 0s), var(--helper-delay, 0s);
+  }
+  .helper-profile .profile-leg { animation: profile-leg calc(.5s * var(--motion)) steps(2) infinite alternate; }
   .helper-count { margin: 0; }
   .pet-message { min-height: 20px; margin: 4px 0 0; color: var(--text-color-muted, #656d76); }
   details {
@@ -120,6 +152,16 @@
   @keyframes breathe { from { transform: translateY(0); } to { transform: translateY(-4px); } }
   @keyframes wave { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
   @keyframes blink { 0%, 45%, 49%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.1); } }
+  @keyframes drift { from { transform: translate(0, -6px); } to { transform: translate(8px, 18px); } }
+  @keyframes stroll {
+    0%, 65%, 100% { transform: translateX(0); }
+    77%, 82% { transform: translateX(24px); }
+    94% { transform: translateX(0); }
+  }
+  @keyframes stroll-front { 0%, 94%, 100% { opacity: 1; } 65% { opacity: 0; } }
+  @keyframes stroll-profile { 0%, 94%, 100% { opacity: 0; } 65% { opacity: 1; } }
+  @keyframes stroll-direction { 0%, 65%, 100% { transform: scaleX(1); } 82% { transform: scaleX(-1); } }
+  @keyframes profile-leg { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
   @keyframes celebrate { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-10px) rotate(3deg); } }
   @keyframes snack {
     0%, 15%, 50%, 100% { transform: translateY(0); }
@@ -140,6 +182,14 @@
   @keyframes check-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
   @keyframes busy { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
   @keyframes helper-step { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+  @keyframes helper-travel {
+    0%, 60%, 100% { translate: 0 0; }
+    75%, 80% { translate: 8px 0; }
+    90% { translate: 0 0; }
+  }
+  @keyframes helper-front { 0%, 90%, 100% { opacity: 1; } 60% { opacity: 0; } }
+  @keyframes helper-profile { 0%, 90%, 100% { opacity: 0; } 60% { opacity: 1; } }
+  @keyframes helper-direction { 0%, 60%, 100% { transform: scaleX(1); } 80% { transform: scaleX(-1); } }
   @keyframes helper-tail { 0%, 75%, 100% { transform: rotate(0); } 80%, 90% { transform: rotate(8deg); } 85%, 95% { transform: rotate(-5deg); } }
   @keyframes helper-blink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.2); } }
   @keyframes gears { to { transform: rotate(360deg); } }
@@ -162,6 +212,42 @@
   <p class="subtitle">A little companion for your session</p>
   <button class="scene" type="button" aria-label="Pet Agent Squirrel">
     <svg viewBox="0 0 340 300" role="img" aria-label="A pixel art squirrel">
+      <g class="scene-ground">
+        <path d="M25 250h290v4H25z" fill="#829f87"/>
+        <path d="M35 245h5v5h-5zm12-5h5v10h-5zm237 5h5v5h-5zm12-5h5v10h-5z" fill="#829f87"/>
+      </g>
+      <g class="season christmas" fill="#82aeb6">
+        <path class="weather" d="M40 40h5v5h5v5h-5v5h-5v-5h-5v-5h5zm245 35h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/>
+        <path class="weather weather-later" d="M70 110h5v5h5v5h-5v5h-5v-5h-5v-5h5zm210 55h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/>
+      </g>
+      <g class="season halloween" fill="#c77b3f">
+        <path class="weather" d="M35 55h10v5h5v5H40v-5h-5zm250 90h10v5h5v5h-10v-5h-5z"/>
+        <path class="weather weather-later" d="M70 135h10v5h5v5H75v-5h-5zm230-90h10v5h5v5h-10v-5h-5z"/>
+      </g>
+      <g class="season easter" fill="#d69fb9">
+        <path class="weather" d="M40 60h6v6h-6zm245 85h6v6h-6z"/>
+        <path class="weather weather-later" d="M65 150h6v6h-6zm235-95h6v6h-6z"/>
+      </g>
+      <g class="season newyear" fill="#dbb65a">
+        <path class="weather" d="M40 55h5v5h5v5h-5v5h-5v-5h-5v-5h5zm245 90h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/>
+        <path class="weather weather-later" d="M65 145h5v5h-5zm235-95h5v5h-5z"/>
+      </g>
+      <g class="season valentines" fill="#d56875">
+        <path class="weather" d="M40 55h5v-5h5v5h5v5h-5v5h-5v-5h-5zm245 90h5v-5h5v5h5v5h-5v5h-5v-5h-5z"/>
+        <path class="weather weather-later" d="M65 145h5v-5h5v5h5v5h-5v5h-5v-5h-5zm230-95h5v-5h5v5h5v5h-5v5h-5v-5h-5z"/>
+      </g>
+      <g class="season pride">
+        <path class="weather" d="M40 55h6v6h-6z" fill="#d94a4a"/>
+        <path class="weather weather-later" d="M65 145h6v6h-6z" fill="#9273b0"/>
+        <path class="weather" d="M285 145h6v6h-6z" fill="#55a666"/>
+        <path class="weather weather-later" d="M300 50h6v6h-6z" fill="#578fbd"/>
+      </g>
+      <g class="season birthday">
+        <path class="weather" d="M40 55h6v6h-6zm245 90h6v6h-6z" fill="#d885a2"/>
+        <path class="weather weather-later" d="M65 145h6v6h-6zm235-95h6v6h-6z" fill="#e9b33a"/>
+      </g>
+      <g class="stroll"><g transform="translate(32 40) scale(.83)">
+      <g class="main-front">
       <g class="tail">
         <path d="M150 240H90v-10H80v-10H70v-20H60v-70h10v-20h10v-10h50v10h10v20h-10v10h-20v-10H90v10H80v30h10v10h10v10h20v-10h30z" fill="#864021"/>
         <path d="M140 230H90v-10H80v-20H70v-70h10v-20h40v10h10v10h-20v-10H90v10H80v40h10v10h10v10h30v-10h10z" fill="#c8723b"/>
@@ -171,7 +257,8 @@
         <path d="M150 180h70v10h10v50h-10v10h-70v-10h-10v-50h10z" fill="#864021"/>
         <path d="M150 190h70v50h-70z" fill="#c8723b"/>
         <path d="M170 200h40v40h-40z" fill="#f3d09f"/>
-        <path d="M150 240h30v10h-30zm50 0h30v10h-30z" fill="#864021"/>
+        <path class="foot" d="M150 240h30v10h-30z" fill="#864021"/>
+        <path class="foot foot-right" d="M200 240h30v10h-30z" fill="#864021"/>
         <path d="M140 90h20v10h10v10h40v-10h10V90h20v40h10v40h-10v10h-10v10h-70v-10h-10v-10h-10v-40h10z" fill="#864021"/>
         <path d="M150 100h10v20h60v-20h10v30h10v40h-10v10h-70v-10h-10v-40h10v-10h-10z" fill="#d68046"/>
         <path d="M150 100h10v20h-10zm70 0h10v20h-10z" fill="#efb2a1"/>
@@ -214,6 +301,50 @@
           <path d="M175 95h10v10h-10zm20-10h10v10h-10zm-5-30h10v10h-10z" fill="#f3d577"/>
         </g>
       </g>
+      </g>
+      <g class="main-profile">
+        <path d="M155 225H105v-10H95v-10H85v-20H75v-50h10v-20h10v-10h40v10h10v20h-10v10h-20v-10h-10v10h-10v30h10v10h10v10h20v-10h20z" fill="#864021"/>
+        <path d="M145 215h-40v-10H95v-20H85v-50h10v-20h30v10h10v10h-20v-10h-10v10H95v40h10v10h10v10h30z" fill="#c8723b"/>
+        <path d="M150 170h60v10h10v60h-10v10h-60v-10h-10v-60h10z" fill="#864021"/>
+        <path d="M150 180h60v60h-60z" fill="#c8723b"/>
+        <path d="M185 195h25v40h-25z" fill="#f3d09f"/>
+        <path d="M155 110h20v-10h25v10h20v10h10v15h15v20h-15v20h-10v10h-60v-10h-10v-55h5z" fill="#864021"/>
+        <path d="M160 120h55v10h10v10h15v10h-15v20h-10v10h-55v-10h-5v-45h5z" fill="#d68046"/>
+        <path d="M215 145h20v15h-20z" fill="#f7dbb2"/>
+        <path d="M210 130h8v8h-8zm25 15h5v5h-5z" fill="#38261e"/>
+        <path d="M160 105h15v20h-15z" fill="#efb2a1"/>
+        <path d="M200 195h20v10h-20z" fill="#a94f2f"/>
+        <path d="M150 240h25v10h-25z" fill="#864021"/>
+        <path class="profile-leg" d="M190 240h25v10h-25z" fill="#864021"/>
+        <g class="season christmas">
+          <path d="M155 110h70v10h-70z" fill="#fff3e8"/>
+          <path d="M165 100h50v10h-50zm10-10h30v10h-30zm10-10h15v10h-15z" fill="#c94b46"/>
+          <path d="M190 75h10v10h-10z" fill="#fff3e8"/>
+        </g>
+        <g class="season halloween">
+          <path d="M145 110h85v10h-85zm15-10h55v10h-55zm10-10h35v10h-35zm10-10h15v10h-15z" fill="#4a3655"/>
+          <path d="M160 105h55v5h-55z" fill="#dc9542"/>
+        </g>
+        <g class="season easter">
+          <path d="M160 110V65h10V55h10v55zm25 0V55h10V45h10v65z" fill="#f2e4d7"/>
+          <path d="M170 70h10v30h-10zm25-10h10v40h-10z" fill="#eaaeb9"/>
+        </g>
+        <g class="season newyear">
+          <path d="M160 110h60v10h-60zm10-10h40v10h-40zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#597eb8"/>
+          <path d="M185 75h10v10h-10z" fill="#eacb65"/>
+        </g>
+        <g class="season birthday">
+          <path d="M160 110h60v10h-60zm10-10h40v10h-40zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#ce6f9d"/>
+          <path d="M185 75h10v10h-10z" fill="#f3d577"/>
+        </g>
+        <g class="season valentines"><path d="M180 190h10v-5h10v5h5v10h-10v5h-5v-5h-10z" fill="#c94b65"/></g>
+        <g class="season pride">
+          <path d="M150 180h60v4h-60z" fill="#d94a4a"/><path d="M150 184h60v4h-60z" fill="#e69338"/>
+          <path d="M150 188h60v4h-60z" fill="#e8c84b"/><path d="M150 192h60v4h-60z" fill="#55a666"/>
+          <path d="M150 196h60v4h-60z" fill="#578fbd"/><path d="M150 200h60v4h-60z" fill="#9273b0"/>
+        </g>
+      </g>
+      </g></g>
       <g class="season christmas" fill="#82aeb6">
         <path d="M90 45h5v20h-5zm-7 7h20v5H83zm165 0h5v20h-5zm-7 7h20v5h-20z"/>
       </g>
@@ -240,6 +371,7 @@
         <path d="M85 215h5v10h-5z" fill="#80a9c2"/><path d="M85 210h5v5h-5z" fill="#e9b33a"/>
         <path d="M85 65h6v6h-6zm160 0h6v6h-6z" fill="#e9b33a"/>
       </g>
+      <g class="stroll"><g transform="translate(32 40) scale(.83)">
       <g class="prop magnifier"><g id="icon-magnifier"><path d="M230 135h30v10h10v30h-10v10h-30v-10h-10v-30h10zm30 40h10v10h10v10h10v10h-10v-10h-10v-10h-10z" fill="#46695b"/><path d="M230 145h30v30h-30z" fill="#e1f4ed"/></g></g>
       <g class="prop book"><g id="icon-book"><path d="M110 210h30v10h10v-10h30v30h-30v10h-10v-10h-30z" fill="#6b795c"/><path d="M120 220h20v10h-20zm30 0h20v10h-20z" fill="#fff3d4"/></g></g>
       <g class="prop laptop"><g id="icon-laptop"><path d="M120 210h100v30h10v10H110v-10h10z" fill="#455965"/><path d="M130 220h80v20h-80z" fill="#718596"/></g></g>
@@ -248,8 +380,9 @@
       <g class="prop hourglass"><g id="icon-hourglass"><path d="M230 135h40v10h-5v10h-5v10h5v10h5v10h-40v-10h5v-10h5v-10h-5v-10h-5z" fill="#84613a"/><path d="M240 145h20v10h-5v10h5v10h-20v-10h5v-10h-5z" fill="#fff1d2"/><path d="M245 150h10v5h-10zm0 20h10v5h-10z" fill="#d9a13f"/></g></g>
       <g class="prop alert"><g id="icon-alert"><path d="M225 140h50v50h-50z" fill="#bf6a3b"/><path d="M235 150h30v30h-30z" fill="#fff1d2"/><path d="M245 150h10v20h-10zm0 25h10v5h-10z" fill="#bf6a3b"/></g></g>
       <g class="prop thought"><g id="icon-thought" fill="#829f87"><path d="M240 110h10v10h-10zm10-20h10v10h-10zm10-20h30v20h-30z"/></g></g>
-      <g class="prop acorn"><g id="icon-acorn"><path d="M180 190h20v10h10v20h-10v10h-20v-10h-10v-20h10z" fill="#864021"/><path d="M180 200h20v20h-20z" fill="#d99651"/><path d="M180 190h20v10h-20zm5-10h10v10h-10z" fill="#6b795c"/></g></g>
+      <g class="idle-snack"><g class="prop acorn"><g id="icon-acorn"><path d="M180 190h20v10h10v20h-10v10h-20v-10h-10v-20h10z" fill="#864021"/><path d="M180 200h20v20h-20z" fill="#d99651"/><path d="M180 190h20v10h-20zm5-10h10v10h-10z" fill="#6b795c"/></g></g></g>
       <g class="hearts" fill="#d56875"><path d="M255 95h10v-10h10v10h10v10h-10v10h-10v-10h-10z M85 65h7v-7h7v7h7v7h-7v7h-7v-7h-7z"/></g>
+      </g></g>
     </svg>
   </button>
   <div class="helpers" id="helpers" hidden>
@@ -259,6 +392,7 @@
       <svg class="helper" viewBox="0 0 100 100" style="--fur: #ce9864; --outline: #875738; --light: #f0d2a6"></svg>
       <svg class="helper-defs" aria-hidden="true">
         <symbol id="helper-squirrel" viewBox="0 0 100 100">
+          <g class="helper-front">
           <g class="helper-tail">
             <path d="M43 85H21v-5H11V65H6V35h5V25h10V20h15v5h5v15H31V30H21v10h-5v20h5v5h22z" fill="var(--outline)"/>
             <path d="M38 80H21v-5h-5V65h-5V35h5V30h15v5H21v5h-5v20h5v10h17z" fill="var(--fur)"/>
@@ -271,6 +405,20 @@
           <path d="M45 45h20v10H45z" fill="var(--light)"/>
           <path class="helper-eyes" d="M42 35h5v5h-5zm20 0h5v5h-5z" fill="#38261e"/>
           <path d="M52 47h5v5h-5z" fill="#38261e"/>
+          </g>
+          <g class="helper-profile">
+            <path d="M42 80H20v-5H10V60H5V35h5V25h10V20h15v5h5v15H30V30H20v10h-5v15h5v10h22z" fill="var(--outline)"/>
+            <path d="M35 75H20v-5h-5V60h-5V35h5V30h15v5H20v5h-5v15h5v10h15z" fill="var(--fur)"/>
+            <path d="M40 50h30v5h5v30H35V55h5z" fill="var(--outline)"/>
+            <path d="M40 55h30v25H40z" fill="var(--fur)"/>
+            <path d="M60 60h10v15H60z" fill="var(--light)"/>
+            <path d="M40 20h10v-5h10v5h10v5h5v10h10v10H75v10H40v-5h-5V25h5z" fill="var(--outline)"/>
+            <path d="M40 25h30v10h10v5H70v10H40z" fill="var(--fur)"/>
+            <path d="M65 40h15v5H65z" fill="var(--light)"/>
+            <path d="M65 30h5v5h-5zm10 10h5v5h-5z" fill="#38261e"/>
+            <path d="M40 80h15v5H40z" fill="var(--outline)"/>
+            <path class="profile-leg" d="M60 80h15v5H60z" fill="var(--outline)"/>
+          </g>
         </symbol>
       </svg>
       <span id="helper-extra"></span>
