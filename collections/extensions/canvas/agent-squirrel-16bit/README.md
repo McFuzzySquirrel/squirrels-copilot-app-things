@@ -4,6 +4,8 @@ A 16-bit-inspired version of [Agent Squirrel](../agent-squirrel/), with a redraw
 
 ![The 16-bit-inspired squirrel in its eight seasonal themes](screenshots/themes.png)
 
+![The squirrel displaying its activity icons](screenshots/activities.png)
+
 ## Install
 
 In the GitHub Copilot app, ask Copilot to install the extension from this folder:
@@ -19,7 +21,7 @@ Choose **user**, **project**, or **session** scope. The original and 16-bit vers
 
 ## Use
 
-Ask Copilot to **open Agent Squirrel 16-bit**. It reacts to observable session events, shows activity icons, snacks and walks while idle, and displays small helpers when subagents are running. Select the squirrel to pet it.
+Ask Copilot to **open Agent Squirrel 16-bit**. It reacts to observable session events, shows activity icons, snacks and walks while idle, and displays small helpers when subagents are running. Its walk includes alternating steps, a body bob and a swaying tail. Select the squirrel to pet it.
 
 Expand **Companion settings** to adjust animation speed, choose a theme, set an optional birthday, or hide the legend. Reduced-motion system settings take precedence. Automatic themes follow the same dates as the [original](../agent-squirrel/#companion-settings).
 
