@@ -2,6 +2,8 @@
 
 A 16-bit-inspired version of [Agent Squirrel](../agent-squirrel/), with a redrawn squirrel, walking pose, seasonal outfits and activity icons.
 
+![Animated showcase of activity icons, walking, subagents, petting and seasonal themes](screenshots/showcase.gif)
+
 ![The 16-bit-inspired squirrel in its eight seasonal themes](screenshots/themes.png)
 
 ![The squirrel displaying its activity icons](screenshots/activities.png)
