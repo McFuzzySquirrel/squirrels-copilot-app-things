@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="squirrel-token" content="__CANVAS_TOKEN__">
+<title>Agent Squirrel 16-bit</title>
+<style>
+  :root { --status-bar-color: var(--background-color-default, #fff); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: transparent;
+    color: var(--text-color-default, #1f2328);
+    font: var(--text-body-medium, 14px)/var(--leading-body-medium, 20px) var(--font-sans, system-ui, sans-serif);
+  }
+  main { width: min(100%, 440px); padding: 28px 20px; text-align: center; }
+  h1 { font-size: 19px; line-height: 1.3; margin: 0 0 5px; }
+  .subtitle, .note { color: var(--text-color-muted, #656d76); }
+  .subtitle { margin: 0; }
+  .scene {
+    display: block; width: min(100%, 340px); margin: 24px auto 16px;
+    padding: 0; border: 0; border-radius: 28px;
+    background: transparent; overflow: hidden; cursor: pointer;
+  }
+  .scene:focus-visible { outline: 2px solid var(--color-focus-outline, #0969da); outline-offset: 4px; }
+  svg { display: block; width: 100%; }
+  svg { shape-rendering: crispEdges; }
+  body {
+    --motion: 1;
+    --helper-tail-animation: helper-tail calc(6s * var(--motion)) steps(2) infinite;
+    --helper-blink-animation: helper-blink calc(5s * var(--motion)) steps(1) infinite;
+  }
+  body[data-speed="slow"] { --motion: 1.7; }
+  body[data-speed="fast"] { --motion: .6; }
+  body[data-speed="off"] { --helper-tail-animation: none; --helper-blink-animation: none; }
+  body[data-speed="off"] .scene *, body[data-speed="off"] .helpers * { animation: none !important; }
+  .tail { transform-origin: 145px 220px; animation: tail calc(2.4s * var(--motion)) steps(2) infinite alternate; }
+  .squirrel { transform-origin: 190px 250px; animation: breathe calc(2s * var(--motion)) steps(2) infinite alternate; }
+  .arm { transform-origin: 200px 200px; animation: wave calc(1s * var(--motion)) steps(2) infinite alternate; }
+  .eyes { transform-origin: 190px 145px; animation: blink calc(5s * var(--motion)) infinite; }
+  .scene-ground { opacity: .7; }
+  .weather { animation: drift calc(9s * var(--motion)) steps(8) infinite alternate; }
+  .weather-later { animation-delay: -4s; }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .stroll {
+    animation: stroll calc(18s * var(--motion)) steps(12) infinite;
+  }
+  .main-profile, .helper-profile { opacity: 0; }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-front,
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .idle-snack {
+    animation: stroll-front calc(18s * var(--motion)) steps(1) infinite;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-profile {
+    transform-origin: 190px 170px;
+    animation: stroll-profile calc(18s * var(--motion)) steps(1) infinite,
+      stroll-direction calc(18s * var(--motion)) steps(1) infinite;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-profile .profile-leg {
+    animation: profile-leg calc(.5s * var(--motion)) steps(2) infinite alternate;
+  }
+  .scene .prop { display: none; }
+  [data-activity="searching"] .magnifier,
+  [data-activity="reading"] .book,
+  [data-activity="writing"] .laptop,
+  [data-activity="testing"] .check,
+  [data-activity="working"] .gear,
+  [data-activity="waiting"] .hourglass,
+  [data-activity="error"] .alert { display: block; }
+  [data-activity="idle"] .acorn,
+  [data-activity="done"] .acorn { display: block; }
+  .scene .acorn { animation: snack calc(7s * var(--motion)) steps(2) infinite; }
+  [data-activity="idle"] .tail,
+  [data-activity="done"] .tail { animation: idle-tail calc(8s * var(--motion)) steps(2) infinite; }
+  [data-activity="idle"] .arm,
+  [data-activity="done"] .arm { animation: snack-arm calc(7s * var(--motion)) steps(2) infinite; }
+  [data-activity="testing"] .squirrel { animation: check-work calc(1.2s * var(--motion)) steps(2) infinite; }
+  [data-activity="testing"] .check { animation: check-pulse calc(1.2s * var(--motion)) steps(2) infinite; }
+  [data-activity="working"] .squirrel { animation: busy calc(.8s * var(--motion)) steps(2) infinite alternate; }
+  [data-activity="working"] .arm { animation: wave calc(.35s * var(--motion)) steps(2) infinite alternate; }
+  [data-activity="working"] .gear { animation: gears calc(3s * var(--motion)) steps(8) infinite; transform-origin: 255px 155px; }
+  [data-activity="waiting"] .squirrel { animation: waiting calc(2s * var(--motion)) steps(2) infinite; }
+  [data-activity="waiting"] .hourglass { animation: hourglass calc(3s * var(--motion)) steps(2) infinite; transform-origin: 250px 165px; }
+  [data-activity="error"] .squirrel { animation: startled calc(2.8s * var(--motion)) steps(2) infinite; }
+  [data-activity="thinking"] .thought { display: block; }
+  .scene .hearts { display: none; }
+  body[data-petted="true"] .scene .hearts { display: block; }
+  .pet-acorns { display: none; }
+  body[data-petted="true"] .pet-acorns { display: block; }
+  .pet-acorn {
+    transform-box: fill-box; transform-origin: center;
+    animation: acorn-drop calc(.7s * var(--motion)) steps(8) both;
+  }
+  .pet-acorn:nth-child(2) { animation-delay: calc(.1s * var(--motion)); }
+  .pet-acorn:nth-child(3) { animation-delay: calc(.2s * var(--motion)); }
+  body[data-petted="true"] .scene .squirrel { animation: celebrate calc(.35s * var(--motion)) steps(2) 4 alternate; }
+  body[data-petted="true"] .scene .tail { animation: tail calc(.25s * var(--motion)) steps(2) infinite alternate; }
+  .status {
+    display: inline-flex; gap: 8px; align-items: center;
+    padding: 8px 13px; border: 1px solid var(--border-color-default, #d0d7de);
+    border-radius: 999px; font-weight: var(--font-weight-semibold, 600);
+  }
+  .dot { width: 8px; height: 8px; background: #508e56; border-radius: 50%; }
+  [data-activity="error"] .dot { background: #bf513d; }
+  .note { margin: 14px 0 0; font-size: 12px; }
+  .collection { margin: 12px 0 0; font-weight: var(--font-weight-semibold, 600); }
+  .collection-icon { display: inline-block; width: 18px; height: 22px; vertical-align: middle; }
+  .parallel { margin: 5px 0 0; color: var(--text-color-muted, #656d76); font-size: 12px; }
+  .helpers { margin: -8px auto 12px; color: var(--text-color-muted, #656d76); font-size: 12px; }
+  .helpers[hidden] { display: none; }
+  .helper-row { display: flex; justify-content: center; align-items: end; gap: 12px; }
+  .helper {
+    width: 52px; height: 50px;
+    animation: helper-step calc(1.2s * var(--motion)) steps(2) infinite alternate,
+      helper-travel calc(14s * var(--motion)) steps(8) infinite;
+    animation-delay: var(--helper-step-delay, 0s), var(--helper-delay, 0s);
+  }
+  .helper[hidden] { display: none; }
+  .helper-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .helper:nth-child(2) { --helper-step-delay: -.4s; --helper-delay: -1.6s; }
+  .helper:nth-child(3) { --helper-step-delay: -.8s; --helper-delay: -3.2s; }
+  .helper-tail { transform-origin: 40px 75px; animation: var(--helper-tail-animation); animation-delay: var(--helper-delay, 0s); }
+  .helper-eyes { transform-origin: 55px 38px; animation: var(--helper-blink-animation); animation-delay: var(--helper-delay, 0s); }
+  .helper-front { animation: helper-front calc(14s * var(--motion)) steps(1) infinite; animation-delay: var(--helper-delay, 0s); }
+  .helper-profile {
+    transform-origin: 50px 50px;
+    animation: helper-profile calc(14s * var(--motion)) steps(1) infinite,
+      helper-direction calc(14s * var(--motion)) steps(1) infinite;
+    animation-delay: var(--helper-delay, 0s), var(--helper-delay, 0s);
+  }
+  .helper-profile .profile-leg { animation: profile-leg calc(.5s * var(--motion)) steps(2) infinite alternate; }
+  .helper-count { margin: 0; }
+  .pet-message { min-height: 20px; margin: 4px 0 0; color: var(--text-color-muted, #656d76); }
+  details {
+    margin: 18px auto 0; max-width: 290px; text-align: left;
+    color: var(--text-color-muted, #656d76);
+    font-size: 12px;
+  }
+  summary { cursor: pointer; }
+  #legend summary, .settings summary { text-align: center; }
+  .settings label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+  .settings select, .settings input[type="text"], .settings button { color: inherit; background: var(--background-color-default, #fff); border: 1px solid var(--border-color-default, #d0d7de); border-radius: 4px; padding: 4px; }
+  .birthday-controls { display: flex; gap: 6px; align-items: center; }
+  .birthday-controls input { width: 65px; }
+  .birthday-help { margin: 6px 0 0; }
+  .theme-note { margin: 8px 0 0; }
+  .season { display: none; }
+  [data-theme="christmas"] .christmas,
+  [data-theme="halloween"] .halloween,
+  [data-theme="easter"] .easter,
+  [data-theme="newyear"] .newyear,
+  [data-theme="valentines"] .valentines,
+  [data-theme="pride"] .pride,
+  [data-theme="birthday"] .birthday { display: block; }
+  #settings-error { color: var(--true-color-red, #bf513d); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; }
+  dt { display: flex; align-items: center; gap: 7px; color: var(--text-color-default, #1f2328); font-weight: var(--font-weight-semibold, 600); }
+  dd { margin: 0; }
+  .legend-icon { width: 20px; height: 20px; flex: none; shape-rendering: crispEdges; }
+  @keyframes tail { from { transform: rotate(-6deg); } to { transform: rotate(7deg); } }
+  @keyframes breathe { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+  @keyframes wave { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+  @keyframes blink { 0%, 45%, 49%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.1); } }
+  @keyframes drift { from { transform: translate(0, -6px); } to { transform: translate(8px, 18px); } }
+  @keyframes stroll {
+    0%, 65%, 100% { transform: translateX(0); }
+    77%, 82% { transform: translateX(24px); }
+    94% { transform: translateX(0); }
+  }
+  @keyframes stroll-front { 0%, 94%, 100% { opacity: 1; } 65% { opacity: 0; } }
+  @keyframes stroll-profile { 0%, 94%, 100% { opacity: 0; } 65% { opacity: 1; } }
+  @keyframes stroll-direction { 0%, 65%, 100% { transform: scaleX(1); } 82% { transform: scaleX(-1); } }
+  @keyframes profile-leg { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+  @keyframes acorn-drop {
+    from { transform: translate(var(--drop-x), -70px) rotate(-12deg); }
+    to { transform: translate(0, 0) rotate(0); }
+  }
+  @keyframes celebrate { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-10px) rotate(3deg); } }
+  @keyframes snack {
+    0%, 15%, 50%, 100% { transform: translateY(0); }
+    20%, 30%, 40% { transform: translateY(-8px); }
+    25%, 35%, 45% { transform: translateY(-3px); }
+  }
+  @keyframes snack-arm {
+    0%, 15%, 50%, 100% { transform: rotate(0); }
+    20%, 30%, 40% { transform: rotate(-12deg); }
+    25%, 35%, 45% { transform: rotate(-5deg); }
+  }
+  @keyframes idle-tail {
+    0%, 55%, 100% { transform: rotate(-3deg); }
+    60%, 70% { transform: rotate(7deg); }
+    65%, 75% { transform: rotate(-6deg); }
+  }
+  @keyframes check-work { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes check-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  @keyframes busy { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+  @keyframes helper-step { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+  @keyframes helper-travel {
+    0%, 60%, 100% { translate: 0 0; }
+    75%, 80% { translate: 8px 0; }
+    90% { translate: 0 0; }
+  }
+  @keyframes helper-front { 0%, 90%, 100% { opacity: 1; } 60% { opacity: 0; } }
+  @keyframes helper-profile { 0%, 90%, 100% { opacity: 0; } 60% { opacity: 1; } }
+  @keyframes helper-direction { 0%, 60%, 100% { transform: scaleX(1); } 80% { transform: scaleX(-1); } }
+  @keyframes helper-tail { 0%, 75%, 100% { transform: rotate(0); } 80%, 90% { transform: rotate(8deg); } 85%, 95% { transform: rotate(-5deg); } }
+  @keyframes helper-blink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.2); } }
+  @keyframes gears { to { transform: rotate(360deg); } }
+  @keyframes waiting { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+  @keyframes hourglass { 0%, 65%, 100% { transform: rotate(0); } 80%, 90% { transform: rotate(180deg); } }
+  @keyframes startled {
+    0%, 70%, 100% { transform: translateX(0); }
+    75%, 85% { transform: translateX(-5px); }
+    80%, 90% { transform: translateX(5px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body { --helper-tail-animation: none; --helper-blink-animation: none; }
+    *, *::before, *::after { animation: none !important; }
+  }
+</style>
+</head>
+<body data-activity="idle">
+<main>
+  <h1>Agent Squirrel 16-bit</h1>
+  <p class="subtitle">A little companion for your session</p>
+  <button class="scene" type="button" aria-label="Pet Agent Squirrel">
+    <svg viewBox="0 0 340 300" role="img" aria-label="A pixel art squirrel">
+      <g class="scene-ground">
+        <path d="M25 250h290v4H25z" fill="#829f87"/>
+        <path d="M35 245h5v5h-5zm12-5h5v10h-5zm237 5h5v5h-5zm12-5h5v10h-5z" fill="#829f87"/>
+      </g>
+      <g class="pet-acorns" aria-hidden="true">
+        <g class="pet-acorn" style="--drop-x: 12px"><use href="#icon-acorn" transform="translate(-8 199) scale(.22)"/></g>
+        <g class="pet-acorn" style="--drop-x: -12px"><use href="#icon-acorn" transform="translate(48 199) scale(.22)"/></g>
+        <g class="pet-acorn" style="--drop-x: 12px"><use href="#icon-acorn" transform="translate(244 199) scale(.22)"/></g>
+      </g>
+      <g class="season christmas" fill="#82aeb6">
+        <path class="weather" d="M40 40h5v5h5v5h-5v5h-5v-5h-5v-5h5zm245 35h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/>
+        <path class="weather weather-later" d="M70 110h5v5h5v5h-5v5h-5v-5h-5v-5h5zm210 55h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/>
+      </g>
+      <g class="season halloween" fill="#c77b3f">
+        <path class="weather" d="M35 55h10v5h5v5H40v-5h-5zm250 90h10v5h5v5h-10v-5h-5z"/>
+        <path class="weather weather-later" d="M70 135h10v5h5v5H75v-5h-5zm230-90h10v5h5v5h-10v-5h-5z"/>
+      </g>
+      <g class="season easter" fill="#d69fb9">
+        <path class="weather" d="M40 60h6v6h-6zm245 85h6v6h-6z"/>
+        <path class="weather weather-later" d="M65 150h6v6h-6zm235-95h6v6h-6z"/>
+      </g>
+      <g class="season newyear" fill="#dbb65a">
+        <path class="weather" d="M40 55h5v5h5v5h-5v5h-5v-5h-5v-5h5zm245 90h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/>
+        <path class="weather weather-later" d="M65 145h5v5h-5zm235-95h5v5h-5z"/>
+      </g>
+      <g class="season valentines" fill="#d56875">
+        <path class="weather" d="M40 55h5v-5h5v5h5v5h-5v5h-5v-5h-5zm245 90h5v-5h5v5h5v5h-5v5h-5v-5h-5z"/>
+        <path class="weather weather-later" d="M65 145h5v-5h5v5h5v5h-5v5h-5v-5h-5zm230-95h5v-5h5v5h5v5h-5v5h-5v-5h-5z"/>
+      </g>
+      <g class="season pride">
+        <path class="weather" d="M40 55h6v6h-6z" fill="#d94a4a"/>
+        <path class="weather weather-later" d="M65 145h6v6h-6z" fill="#9273b0"/>
+        <path class="weather" d="M285 145h6v6h-6z" fill="#55a666"/>
+        <path class="weather weather-later" d="M300 50h6v6h-6z" fill="#578fbd"/>
+      </g>
+      <g class="season birthday">
+        <path class="weather" d="M40 55h6v6h-6zm245 90h6v6h-6z" fill="#d885a2"/>
+        <path class="weather weather-later" d="M65 145h6v6h-6zm235-95h6v6h-6z" fill="#e9b33a"/>
+      </g>
+      <g class="stroll"><g transform="translate(32 40) scale(.83)">
+      <g class="main-front">
+      <g class="tail">
+        <path d="M155 240h-50v-5H90v-5H80v-10H70v-15h-5v-15h-5v-40h5v-20h5v-10h10v-10h10v-5h30v5h10v10h5v15h-5v10h-15v-5h-5v-10H95v5h-5v30h5v10h10v5h15v-5h10v-10h15v10h10z" fill="#713b28"/>
+        <path d="M150 235h-45v-5H90v-5H80v-10h-5v-10h-5v-15h-5v-40h5v-20h5v-10h10v-10h30v5h10v10h5v10h-10v-5h-5v-10H95v5h-5v5h-5v40h5v10h10v5h25v-5h10v-10h15z" fill="#c87540"/>
+        <path d="M70 150h5v-20h5v-10h10v-5h25v5H95v5H85v10h-5v25h-5v25h5v15h5v10h10v5h15v5H95v-5H85v-10h-5v-10h-5v-15h-5z" fill="#efa96c"/>
+        <path d="M75 165h5v20h5v15h10v10h10v5h20v5h-20v-5H95v-5H85v-10h-5v-15h-5z" fill="#f6c392"/>
+        <path d="M75 200h5v10h10v10h15v5h35v5h-40v-5H90v-5H80v-10h-5z" fill="#a95532"/>
+      </g>
+      <g class="squirrel">
+        <path d="M155 180h65v5h10v10h5v35h-5v10h-10v5h-65v-5h-10v-10h-5v-35h5v-10h10z" fill="#713b28"/>
+        <path d="M155 185h65v5h5v10h5v30h-5v5h-10v5h-55v-5h-10v-5h-5v-30h5v-10h5z" fill="#c87540"/>
+        <path d="M150 200h5v25h5v10h10v5h-15v-5h-5v-5h-5v-25h5zm65 30h10v5h-10z" fill="#a95532"/>
+        <path d="M170 195h35v5h5v30h-5v5h-35v-5h-5v-30h5z" fill="#f3d09f"/>
+        <path d="M170 200h5v25h5v5h20v5h-30v-5h-5v-25h5z" fill="#dfae7c"/>
+        <path d="M175 200h25v5h-25zm-5 5h5v15h-5z" fill="#ffe8c7"/>
+        <g class="foot"><path d="M150 235h30v5h5v10h-35v-5h-5v-5h5z" fill="#713b28"/><path d="M155 240h25v5h-25z" fill="#bd693c"/></g>
+        <g class="foot foot-right"><path d="M195 235h30v5h5v5h-5v5h-35v-10h5z" fill="#713b28"/><path d="M195 240h25v5h-25z" fill="#bd693c"/></g>
+        <path d="M140 125v-15h-5V90h5v-5h10v5h10v10h5v10h50v-10h5V90h10v-5h10v5h5v20h-5v15h5v10h5v25h-5v10h-5v10h-10v5h-15v5h-55v-5h-15v-5h-10v-10h-5v-10h-5v-25h5v-10z" fill="#713b28"/>
+        <path d="M145 125v-15h-5V95h5v-5h5v5h5v10h5v10h60v-10h5V95h5v-5h5v5h5v15h-5v15h5v10h5v25h-5v10h-5v5h-10v5h-15v5h-45v-5h-15v-5h-10v-5h-5v-10h-5v-25h5v-10z" fill="#d9854c"/>
+        <path d="M140 145h5v15h5v10h10v5h15v5h35v-5h15v-5h10v-10h5v-15h5v15h-5v10h-5v5h-10v5h-15v5h-45v-5h-15v-5h-10v-5h-5v-10h-5z" fill="#bd663b"/>
+        <path d="M155 120h65v5h10v5h5v10h-5v-5h-10v-5h-60v5h-10v5h-5v-10h5v-5h5z" fill="#eca36a"/>
+        <path d="M145 95h5v5h5v15h-10zm80 5h5v-5h5v20h-10z" fill="#efb0a1"/>
+        <path d="M165 155h10v-5h30v5h10v10h-5v5h-10v5h-20v-5h-10v-5h-5z" fill="#f8d9ae"/>
+        <path d="M170 160h5v5h10v5h-10v-5h-5zm35 0h5v5h-5v5h-10v-5h10z" fill="#e9ba8e"/>
+        <g class="eyes"><path d="M167 135h7v10h-7zm39 0h7v10h-7z" fill="#3d2923"/><path d="M168 136h3v3h-3zm39 0h3v3h-3z" fill="#fff3dc"/></g>
+        <path d="M185 153h10v5h-2v4h-6v-4h-2z" fill="#70402e"/>
+        <path d="M187 153h5v2h-5z" fill="#e9a98b"/>
+        <path d="M160 150h5v5h-5zm55 0h5v5h-5z" fill="#e99579"/>
+        <path d="M145 195h10v5h5v10h-5v5h-10v-5h-5v-10h5z" fill="#9e4f30"/>
+        <path d="M145 200h10v5h-10z" fill="#e89960"/>
+        <g class="arm"><path d="M220 190h10v5h5v5h5v10h-5v5h-10v-5h-5v-5h-5v-10h5z" fill="#9e4f30"/><path d="M220 195h10v5h5v5h-10v-5h-5z" fill="#e89960"/></g>
+        <g class="season christmas">
+          <path d="M145 105h90v10h-90z" fill="#fff3e8"/>
+          <path d="M155 95h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20z" fill="#c94b46"/>
+          <path d="M195 55h15v15h-15z" fill="#fff3e8"/>
+          <path d="M165 95h45v5h-45zm10-10h25v5h-25zm22.5-27.5h7.5v5h-7.5z" fill="#ef8673"/>
+        </g>
+        <g class="season halloween">
+          <path d="M135 105h110v10H135zm20-10h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm10-10h10v10h-10z" fill="#4a3655"/>
+          <path d="M155 95h70v10h-70z" fill="#dc9542"/>
+          <path d="M165 90h35v5h-35zm10-10h20v5h-20z" fill="#786384"/>
+          <path d="M185 95h10v10h-10z" fill="#f7cd6a"/>
+        </g>
+        <g class="season easter">
+          <path d="M150 105V55h10V45h10v60zm50 0V45h10V35h10v70z" fill="#f2e4d7"/>
+          <path d="M160 65h10v30h-10zm50-10h10v40h-10z" fill="#eaaeb9"/>
+          <path d="M150 100h70v10h-70z" fill="#c9a8d1"/>
+          <path d="M152.5 57.5h5v35h-5zm50-10h5v45h-5z" fill="#fff8ec"/>
+        </g>
+        <g class="season newyear">
+          <path d="M155 105h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#597eb8"/>
+          <path d="M175 95h10v10h-10zm20-10h10v10h-10zm-5-30h10v10h-10z" fill="#eacb65"/>
+          <path d="M165 100h10v5h-10zm10-10h15v5h-15zm10-10h10v5h-10z" fill="#8bb4df"/>
+        </g>
+        <g class="season valentines">
+          <path d="M172 185h10v-5h10v5h10v10h-10v10h-10v-10h-10z" fill="#c94b65"/>
+          <path d="M177 185h5v5h-5zm15 0h5v5h-5z" fill="#f69aae"/>
+        </g>
+        <g class="season pride">
+          <path d="M150 180h70v4h-70z" fill="#d94a4a"/>
+          <path d="M150 184h70v4h-70z" fill="#e69338"/>
+          <path d="M150 188h70v4h-70z" fill="#e8c84b"/>
+          <path d="M150 192h70v4h-70z" fill="#55a666"/>
+          <path d="M150 196h70v4h-70z" fill="#578fbd"/>
+          <path d="M150 200h70v4h-70z" fill="#9273b0"/>
+          <path d="M155 180h10v24h-10z" fill="#fff" opacity=".18"/>
+        </g>
+        <g class="season birthday">
+          <path d="M155 105h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#ce6f9d"/>
+          <path d="M175 95h10v10h-10zm20-10h10v10h-10zm-5-30h10v10h-10z" fill="#f3d577"/>
+          <path d="M165 100h10v5h-10zm10-10h15v5h-15zm10-10h10v5h-10z" fill="#f4a8c6"/>
+        </g>
+      </g>
+      </g>
+      <g class="main-profile">
+        <path d="M155 230h-45v-5H95v-5H85v-10H75v-15h-5v-20h-5v-25h5v-20h5v-10h10v-10h10v-5h25v5h10v10h5v15h-5v10h-15v-5h-5v-10H100v5h-5v30h5v10h10v5h15v-5h10v-10h15v10h5z" fill="#713b28"/>
+        <path d="M150 225h-40v-5H95v-5H85v-10h-5v-10h-5v-20h-5v-25h5v-20h5v-10h10v-5h30v5h5v5h5v10h-10v-5h-5v-10H100v5h-5v5h-5v40h5v10h10v5h25v-5h10v-10h10z" fill="#c87540"/>
+        <path d="M75 150h5v-20h5v-10h10v-5h20v5H100v5H90v10h-5v25h-5v20h5v15h5v10h10v5h15v5H100v-5H90v-10h-5v-10h-5v-15h-5z" fill="#efa96c"/>
+        <path d="M80 165h5v15h5v15h10v10h15v5h-15v-5H90v-10h-5v-15h-5z" fill="#f6c392"/>
+        <path d="M155 170h50v5h10v10h5v45h-5v10h-10v5h-50v-5h-10v-10h-5v-45h5v-10h10z" fill="#713b28"/>
+        <path d="M155 175h50v5h5v10h5v40h-5v5h-10v5h-40v-5h-10v-5h-5v-40h5v-10h5z" fill="#c87540"/>
+        <path d="M150 190h5v35h5v10h10v5h-15v-5h-5v-5h-5v-35h5z" fill="#a95532"/>
+        <path d="M185 195h20v5h5v30h-5v5h-20v-5h-5v-30h5z" fill="#f3d09f"/>
+        <path d="M185 200h5v25h5v5h10v5h-20v-5h-5v-25h5z" fill="#dfae7c"/>
+        <path d="M190 200h10v5h-10z" fill="#ffe8c7"/>
+        <path d="M155 110h5V95h5v-5h10v5h5v10h20v5h15v5h10v10h5v10h10v5h5v15h-5v5h-10v10h-5v10h-10v5h-50v-5h-10v-10h-5v-50h5z" fill="#713b28"/>
+        <path d="M160 115h5V100h5v-5h5v5h5v10h20v5h15v5h5v10h5v10h10v5h5v10h-10v5h-5v10h-5v5h-10v5h-40v-5h-10v-10h-5v-40h5z" fill="#d9854c"/>
+        <path d="M155 145h5v20h5v10h10v5h30v-5h10v-5h5v-10h5v10h-5v5h-10v5h-40v-5h-10v-10h-5z" fill="#bd663b"/>
+        <path d="M165 115h35v5h15v5h-50z" fill="#eca36a"/>
+        <path d="M165 100h5v-5h5v20h-10z" fill="#efb0a1"/>
+        <path d="M215 145h20v5h5v5h-5v5h-20v-5h-5v-5h5z" fill="#f8d9ae"/>
+        <path d="M215 155h20v5h-20z" fill="#e9ba8e"/>
+        <path d="M207 130h7v10h-7zm28 15h5v5h-5z" fill="#3d2923"/><path d="M208 131h3v3h-3z" fill="#fff3dc"/>
+        <path d="M200 190h15v5h5v10h-5v5h-10v-5h-5z" fill="#9e4f30"/>
+        <path d="M205 195h10v5h-10z" fill="#e89960"/>
+        <path d="M150 235h25v5h5v10h-30v-5h-5v-5h5z" fill="#713b28"/><path d="M155 240h20v5h-20z" fill="#bd693c"/>
+        <g class="profile-leg"><path d="M190 235h25v5h5v5h-5v5h-30v-10h5z" fill="#713b28"/><path d="M190 240h20v5h-20z" fill="#bd693c"/></g>
+        <g class="season christmas">
+          <path d="M155 110h70v10h-70z" fill="#fff3e8"/>
+          <path d="M165 100h50v10h-50zm10-10h30v10h-30zm10-10h15v10h-15z" fill="#c94b46"/>
+          <path d="M190 75h10v10h-10z" fill="#fff3e8"/>
+          <path d="M170 100h35v5h-35zm10-10h20v5h-20z" fill="#ef8673"/>
+        </g>
+        <g class="season halloween">
+          <path d="M145 110h85v10h-85zm15-10h55v10h-55zm10-10h35v10h-35zm10-10h15v10h-15z" fill="#4a3655"/>
+          <path d="M160 105h55v5h-55z" fill="#dc9542"/>
+          <path d="M170 95h30v5h-30zm10-10h10v5h-10z" fill="#786384"/>
+        </g>
+        <g class="season easter">
+          <path d="M160 110V65h10V55h10v55zm25 0V55h10V45h10v65z" fill="#f2e4d7"/>
+          <path d="M170 70h10v30h-10zm25-10h10v40h-10z" fill="#eaaeb9"/>
+          <path d="M162.5 67.5h5v30h-5zm25-10h5v40h-5z" fill="#fff8ec"/>
+        </g>
+        <g class="season newyear">
+          <path d="M160 110h60v10h-60zm10-10h40v10h-40zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#597eb8"/>
+          <path d="M185 75h10v10h-10z" fill="#eacb65"/>
+          <path d="M170 105h10v5h-10zm10-10h10v5h-10z" fill="#8bb4df"/>
+        </g>
+        <g class="season birthday">
+          <path d="M160 110h60v10h-60zm10-10h40v10h-40zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#ce6f9d"/>
+          <path d="M185 75h10v10h-10z" fill="#f3d577"/>
+          <path d="M170 105h10v5h-10zm10-10h10v5h-10z" fill="#f4a8c6"/>
+        </g>
+        <g class="season valentines"><path d="M180 190h10v-5h10v5h5v10h-10v5h-5v-5h-10z" fill="#c94b65"/><path d="M185 190h5v5h-5z" fill="#f69aae"/></g>
+        <g class="season pride">
+          <path d="M150 180h60v4h-60z" fill="#d94a4a"/><path d="M150 184h60v4h-60z" fill="#e69338"/>
+          <path d="M150 188h60v4h-60z" fill="#e8c84b"/><path d="M150 192h60v4h-60z" fill="#55a666"/>
+          <path d="M150 196h60v4h-60z" fill="#578fbd"/><path d="M150 200h60v4h-60z" fill="#9273b0"/>
+          <path d="M155 180h10v24h-10z" fill="#fff" opacity=".18"/>
+        </g>
+      </g>
+      </g></g>
+      <g class="season christmas" fill="#82aeb6">
+        <path d="M90 45h5v20h-5zm-7 7h20v5H83zm165 0h5v20h-5zm-7 7h20v5h-20z"/>
+      </g>
+      <g class="season halloween">
+        <path d="M65 225h40v25H65z" fill="#d77729"/><path d="M80 215h10v10H80z" fill="#718452"/>
+        <path d="M70 230h5v5h-5zm25 0h5v5h-5zm-20 10h20v5H75z" fill="#65412c"/>
+      </g>
+      <g class="season easter">
+        <path d="M75 220h20v5h5v20h-5v5H75v-5h-5v-20h5z" fill="#a8c9d6"/>
+        <path d="M70 230h30v5H70zm5 10h20v5H75z" fill="#f5d6a5"/>
+      </g>
+      <g class="season newyear">
+        <path d="M75 50h5v30h-5zm-12 12h30v5H63zm190 0h5v30h-5zm-12 12h30v5h-30z" fill="#e1ae40"/>
+        <path d="M95 85h5v5h-5zm140-50h5v5h-5z" fill="#dc8299"/>
+      </g>
+      <g class="season valentines" fill="#d56875">
+        <path d="M80 60h10v-10h10v10h10v10h-10v10H90V70H80zm175 15h8v-8h8v8h8v8h-8v8h-8v-8h-8z"/>
+      </g>
+      <g class="season pride">
+        <path d="M65 225h40v4H65z" fill="#d94a4a"/><path d="M65 229h40v4H65z" fill="#e69338"/><path d="M65 233h40v4H65z" fill="#e8c84b"/><path d="M65 237h40v4H65z" fill="#55a666"/><path d="M65 241h40v4H65z" fill="#578fbd"/><path d="M65 245h40v4H65z" fill="#9273b0"/>
+      </g>
+      <g class="season birthday">
+        <path d="M70 230h40v20H70z" fill="#d885a2"/><path d="M70 225h40v8H70z" fill="#fff0d6"/>
+        <path d="M85 215h5v10h-5z" fill="#80a9c2"/><path d="M85 210h5v5h-5z" fill="#e9b33a"/>
+        <path d="M85 65h6v6h-6zm160 0h6v6h-6z" fill="#e9b33a"/>
+      </g>
+      <g class="stroll"><g transform="translate(32 40) scale(.83)">
+      <g class="prop magnifier"><g id="icon-magnifier"><path d="M230 135h30v10h10v30h-10v10h-30v-10h-10v-30h10zm30 40h10v10h10v10h10v10h-10v-10h-10v-10h-10z" fill="#46695b"/><path d="M230 145h30v30h-30z" fill="#c6e7dc"/><path d="M232.5 147.5h15v5h-10v10h-5z" fill="#fff"/><path d="M250 170h10v5h-10z" fill="#90c7b5"/><path d="M265 180h5v5h-5zm10 10h5v5h-5z" fill="#82aa97"/></g></g>
+      <g class="prop book"><g id="icon-book"><path d="M110 210h30v10h10v-10h30v30h-30v10h-10v-10h-30z" fill="#6b795c"/><path d="M120 220h20v10h-20zm30 0h20v10h-20z" fill="#fff3d4"/><path d="M120 222.5h15v2.5h-15zm30 0h15v2.5h-15zm-30 5h15v2.5h-15zm30 0h15v2.5h-15z" fill="#cbbd96"/><path d="M112.5 212.5h20v2.5h-20zm40 0h20v2.5h-20z" fill="#a4b18b"/></g></g>
+      <g class="prop laptop"><g id="icon-laptop"><path d="M120 210h100v30h10v10H110v-10h10z" fill="#455965"/><path d="M130 220h80v20h-80z" fill="#718596"/><path d="M132.5 222.5h75v2.5h-75zm0 0h2.5v15h-2.5z" fill="#a8c6cf"/><path d="M120 242.5h100v2.5H120z" fill="#91a4ad"/></g></g>
+      <g class="prop check"><g id="icon-check"><path d="M225 140h50v50h-50z" fill="#508e56"/><path d="M235 150h30v30h-30z" fill="#e5f4dd"/><path d="M235 160h10v10h-10zm10 10h10v10h-10zm10-10h10v10h-10z" fill="#508e56"/><path d="M227.5 142.5h45v2.5h-45zm0 0h2.5v40h-2.5z" fill="#87c78b"/></g></g>
+      <g class="prop gear"><g id="icon-gear"><path d="M245 130h20v8h8v7h7v20h-7v7h-8v8h-20v-8h-8v-7h-7v-20h7v-7h8z" fill="#59758b"/><path d="M247 147h16v16h-16z" fill="#e1e9ed"/><path d="M247 132.5h15v2.5h-15zm-10 15h2.5v12.5H237z" fill="#a7c0cb"/><path d="M250 150h10v2.5h-10z" fill="#fff"/></g></g>
+      <g class="prop hourglass"><g id="icon-hourglass"><path d="M230 135h40v10h-5v10h-5v10h5v10h5v10h-40v-10h5v-10h5v-10h-5v-10h-5z" fill="#84613a"/><path d="M240 145h20v10h-5v10h5v10h-20v-10h5v-10h-5z" fill="#fff1d2"/><path d="M245 150h10v5h-10zm0 20h10v5h-10z" fill="#d9a13f"/><path d="M232.5 137.5h35v2.5h-35zm0 40h35v2.5h-35z" fill="#d0aa69"/><path d="M242.5 147.5h2.5v5h-2.5z" fill="#fff"/></g></g>
+      <g class="prop alert"><g id="icon-alert"><path d="M225 140h50v50h-50z" fill="#bf6a3b"/><path d="M235 150h30v30h-30z" fill="#fff1d2"/><path d="M245 150h10v20h-10zm0 25h10v5h-10z" fill="#bf6a3b"/><path d="M227.5 142.5h45v2.5h-45zm0 0h2.5v40h-2.5z" fill="#efaa70"/></g></g>
+      <g class="prop thought"><g id="icon-thought"><path d="M240 110h10v10h-10zm10-20h10v10h-10zm10-20h30v20h-30z" fill="#829f87"/><path d="M262.5 72.5h25v2.5h-25zm0 0h2.5v12.5h-2.5z" fill="#c4d9c6"/></g></g>
+      <g class="idle-snack"><g class="prop acorn"><g id="icon-acorn"><path d="M180 190h20v10h10v20h-10v10h-20v-10h-10v-20h10z" fill="#864021"/><path d="M180 200h20v20h-20z" fill="#d99651"/><path d="M180 190h20v10h-20zm5-10h10v10h-10z" fill="#6b795c"/><path d="M182.5 202.5h5v12.5h-5z" fill="#f3c07d"/><path d="M192.5 205h5v15h-5z" fill="#b7713a"/><path d="M182.5 192.5h15v2.5h-15z" fill="#a7ae79"/></g></g></g>
+      <g class="hearts" fill="#d56875"><path d="M255 95h10v-10h10v10h10v10h-10v10h-10v-10h-10z M85 65h7v-7h7v7h7v7h-7v7h-7v-7h-7z"/></g>
+      </g></g>
+    </svg>
+  </button>
+  <div class="helpers" id="helpers" hidden>
+    <div class="helper-row" aria-hidden="true">
+      <svg class="helper" viewBox="0 0 100 100" style="--fur: #ad7952; --outline: #70452d; --light: #e4bc91"></svg>
+      <svg class="helper" viewBox="0 0 100 100" style="--fur: #9a9690; --outline: #5b5754; --light: #d6cec2"></svg>
+      <svg class="helper" viewBox="0 0 100 100" style="--fur: #ce9864; --outline: #875738; --light: #f0d2a6"></svg>
+      <svg class="helper-defs" aria-hidden="true">
+        <symbol id="helper-squirrel" viewBox="0 0 100 100">
+          <g class="helper-front">
+          <g class="helper-tail">
+            <path d="M43 85H21v-5H11V65H6V35h5V25h10V20h15v5h5v15H31V30H21v10h-5v20h5v5h22z" fill="var(--outline)"/>
+            <path d="M38 80H21v-5h-5V65h-5V35h5V30h15v5H21v5h-5v20h5v10h17z" fill="var(--fur)"/>
+            <path d="M13 35h3v25h5v10h5v5h12v3H23v-5h-5v-8h-5z" fill="var(--outline)" opacity=".35"/>
+            <path d="M16 30h5v-3h10v3H21v5h-5zm5 35h5v5h-5z" fill="var(--light)"/>
+          </g>
+          <path d="M40 55h35v5h5v25H35V60h5z" fill="var(--outline)"/>
+          <path d="M40 60h35v20H40z" fill="var(--fur)"/>
+          <path d="M40 60h5v18h-5zm30 0h5v18h-5z" fill="var(--outline)" opacity=".3"/>
+          <path d="M50 65h15v15H50z" fill="var(--light)"/>
+          <path d="M52 67h10v3H52z" fill="#fff" opacity=".35"/>
+          <path d="M35 20h10v5h20v-5h10v15h5v20h-5v5H35v-5h-5V35h5z" fill="var(--outline)"/>
+          <path d="M40 30h30v5h5v20H35V35h5z" fill="var(--fur)"/>
+          <path d="M35 45h5v8h5v5H35zm35 0h5v10h-5z" fill="var(--outline)" opacity=".3"/>
+          <path d="M40 30h30v3H40z" fill="var(--light)" opacity=".7"/>
+          <path d="M45 45h20v10H45z" fill="var(--light)"/>
+          <g class="helper-eyes"><path d="M42 35h5v5h-5zm20 0h5v5h-5z" fill="#38261e"/><path d="M43 36h2v2h-2zm20 0h2v2h-2z" fill="#fff3dc"/></g>
+          <path d="M52 47h5v5h-5z" fill="#38261e"/>
+          </g>
+          <g class="helper-profile">
+            <path d="M42 80H20v-5H10V60H5V35h5V25h10V20h15v5h5v15H30V30H20v10h-5v15h5v10h22z" fill="var(--outline)"/>
+            <path d="M35 75H20v-5h-5V60h-5V35h5V30h15v5H20v5h-5v15h5v10h15z" fill="var(--fur)"/>
+            <path d="M12 35h3v20h5v10h5v5h10v3H23v-5h-5v-8h-6z" fill="var(--outline)" opacity=".35"/>
+            <path d="M15 30h5v-3h10v3H20v5h-5z" fill="var(--light)"/>
+            <path d="M40 50h30v5h5v30H35V55h5z" fill="var(--outline)"/>
+            <path d="M40 55h30v25H40z" fill="var(--fur)"/>
+            <path d="M40 55h5v23h-5z" fill="var(--outline)" opacity=".3"/>
+            <path d="M60 60h10v15H60z" fill="var(--light)"/>
+            <path d="M40 20h10v-5h10v5h10v5h5v10h10v10H75v10H40v-5h-5V25h5z" fill="var(--outline)"/>
+            <path d="M40 25h30v10h10v5H70v10H40z" fill="var(--fur)"/>
+            <path d="M40 25h25v3H40z" fill="var(--light)" opacity=".7"/>
+            <path d="M65 40h15v5H65z" fill="var(--light)"/>
+            <path d="M65 30h5v5h-5zm10 10h5v5h-5z" fill="#38261e"/>
+            <path d="M66 31h2v2h-2z" fill="#fff3dc"/>
+            <path d="M40 80h15v5H40z" fill="var(--outline)"/>
+            <path class="profile-leg" d="M60 80h15v5H60z" fill="var(--outline)"/>
+          </g>
+        </symbol>
+      </svg>
+      <span id="helper-extra"></span>
+    </div>
+    <p class="helper-count" id="helper-count" aria-live="polite"></p>
+  </div>
+  <div class="status" role="status"><span class="dot"></span><span id="label">Waiting for a task</span></div>
+  <p class="parallel" id="parallel" aria-live="polite"></p>
+  <p class="collection"><svg class="collection-icon" viewBox="170 180 40 50" aria-hidden="true"><use href="#icon-acorn"/></svg> Acorns this session: <span id="acorn-count">0</span></p>
+  <p class="pet-message" id="pet-message" aria-live="polite"></p>
+  <p class="note" id="connection">Based on observable session activity.</p>
+  <details class="settings">
+    <summary>Companion settings</summary>
+    <label for="speed">Animation speed
+      <select id="speed" disabled>
+        <option value="slow">Slow</option>
+        <option value="normal">Normal</option>
+        <option value="fast">Fast</option>
+        <option value="off">Off</option>
+      </select>
+    </label>
+    <label for="theme">Theme
+      <select id="theme" disabled>
+        <option value="auto">Automatic</option>
+        <option value="classic">Classic</option>
+        <option value="christmas">Christmas</option>
+        <option value="halloween">Halloween</option>
+        <option value="easter">Easter</option>
+        <option value="newyear">New Year</option>
+        <option value="valentines">Valentine's Day</option>
+        <option value="pride">Pride</option>
+        <option value="birthday">Birthday</option>
+      </select>
+    </label>
+    <p class="theme-note" id="theme-note"></p>
+    <label for="birthday">Birthday
+      <span class="birthday-controls"><input id="birthday" type="text" placeholder="MM-DD" maxlength="5" aria-describedby="birthday-help" disabled><button id="save-birthday" type="button" disabled>Save</button></span>
+    </label>
+    <p class="birthday-help" id="birthday-help">Optional month and day. Clear and save to remove.</p>
+    <label for="show-legend">Show icon legend <input id="show-legend" type="checkbox" disabled></label>
+    <p id="settings-error" role="status"></p>
+  </details>
+  <details id="legend">
+    <summary>What do the icons mean?</summary>
+    <dl>
+      <dt><svg class="legend-icon" viewBox="235 65 60 60" aria-hidden="true"><use href="#icon-thought"/></svg>Thought bubble</dt><dd>Thinking</dd>
+      <dt><svg class="legend-icon" viewBox="220 135 70 70" aria-hidden="true"><use href="#icon-magnifier"/></svg>Magnifying glass</dt><dd>Searching</dd>
+      <dt><svg class="legend-icon" viewBox="110 205 70 50" aria-hidden="true"><use href="#icon-book"/></svg>Book</dt><dd>Reading</dd>
+      <dt><svg class="legend-icon" viewBox="110 205 120 50" aria-hidden="true"><use href="#icon-laptop"/></svg>Laptop</dt><dd>Making changes</dd>
+      <dt><svg class="legend-icon" viewBox="225 140 50 50" aria-hidden="true"><use href="#icon-check"/></svg>Check mark</dt><dd>Checking the work</dd>
+      <dt><svg class="legend-icon" viewBox="230 130 50 50" aria-hidden="true"><use href="#icon-gear"/></svg>Gear</dt><dd>Hard at work</dd>
+      <dt><svg class="legend-icon" viewBox="225 135 50 50" aria-hidden="true"><use href="#icon-hourglass"/></svg>Hourglass</dt><dd>Waiting for permission</dd>
+      <dt><svg class="legend-icon" viewBox="225 140 50 50" aria-hidden="true"><use href="#icon-alert"/></svg>Exclamation mark</dt><dd>Something needs attention</dd>
+      <dt><svg class="legend-icon" viewBox="170 180 40 50" aria-hidden="true"><use href="#icon-acorn"/></svg>Acorn</dt><dd>Taking a snack break or finished work</dd>
+    </dl>
+  </details>
+</main>
+<script>
+  const helperParts = document.getElementById("helper-squirrel").children;
+  document.querySelectorAll(".helper").forEach(helper => {
+    helper.append(...Array.from(helperParts, part => part.cloneNode(true)));
+  });
+  const source = new EventSource("/events");
+  const speed = document.getElementById("speed");
+  const theme = document.getElementById("theme");
+  const birthday = document.getElementById("birthday");
+  const saveBirthday = document.getElementById("save-birthday");
+  const showLegend = document.getElementById("show-legend");
+  const settingsError = document.getElementById("settings-error");
+  let saving = false;
+  let birthdayDirty = false;
+  let petTimer;
+  document.querySelector(".scene").addEventListener("click", () => {
+    document.body.dataset.petted = "true";
+    document.querySelectorAll(".pet-acorn").forEach(acorn => {
+      acorn.getAnimations().forEach(animation => { animation.currentTime = 0; });
+    });
+    document.getElementById("pet-message").textContent = "Squirrel is happy!";
+    clearTimeout(petTimer);
+    petTimer = setTimeout(() => {
+      delete document.body.dataset.petted;
+      document.getElementById("pet-message").textContent = "";
+    }, 1800);
+  });
+  function applySettings(settings) {
+    speed.value = settings.speed;
+    theme.value = settings.theme;
+    if (!birthdayDirty) birthday.value = settings.birthday;
+    showLegend.checked = settings.showLegend;
+    document.body.dataset.speed = settings.speed;
+    document.body.dataset.theme = settings.activeTheme;
+    const themeNames = { classic: "Classic", christmas: "Christmas", halloween: "Halloween", easter: "Easter", newyear: "New Year", valentines: "Valentine's Day", pride: "Pride", birthday: "Birthday" };
+    document.getElementById("theme-note").textContent = settings.theme === "auto"
+      ? `Current theme: ${themeNames[settings.activeTheme]}`
+      : "";
+    document.getElementById("legend").hidden = !settings.showLegend;
+  }
+  async function loadSettings() {
+    if (saving) return;
+    try {
+      const response = await fetch("/settings", { cache: "no-store" });
+      if (!response.ok) throw new Error("Cannot load settings");
+      if (saving) return;
+      const settings = await response.json();
+      if (saving) return;
+      applySettings(settings);
+      speed.disabled = false;
+      theme.disabled = false;
+      birthday.disabled = false;
+      saveBirthday.disabled = false;
+      showLegend.disabled = false;
+      settingsError.textContent = "";
+    } catch {
+      settingsError.textContent = "Could not load companion settings. Retrying…";
+    }
+  }
+  async function saveSetting(key, value) {
+    saving = true;
+    speed.disabled = true;
+    theme.disabled = true;
+    birthday.disabled = true;
+    saveBirthday.disabled = true;
+    showLegend.disabled = true;
+    let failure = "";
+    try {
+      const response = await fetch("/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Squirrel-Token": document.querySelector('meta[name="squirrel-token"]').content },
+        body: JSON.stringify({ key, value }),
+      });
+      if (!response.ok) {
+        failure = key === "birthday" && response.status === 400
+          ? "Enter a valid birthday as MM-DD, or leave it blank."
+          : "Could not save companion settings.";
+        throw new Error(failure);
+      }
+      if (key === "birthday") birthdayDirty = false;
+      applySettings(await response.json());
+      settingsError.textContent = "";
+    } catch {
+      if (!failure) failure = "Could not save companion settings.";
+    } finally {
+      saving = false;
+      await loadSettings();
+      if (failure) settingsError.textContent = failure;
+    }
+  }
+  speed.addEventListener("change", () => saveSetting("speed", speed.value));
+  theme.addEventListener("change", () => saveSetting("theme", theme.value));
+  birthday.addEventListener("input", () => { birthdayDirty = true; });
+  saveBirthday.addEventListener("click", () => saveSetting("birthday", birthday.value.trim()));
+  showLegend.addEventListener("change", () => saveSetting("showLegend", showLegend.checked));
+  loadSettings();
+  setInterval(loadSettings, 5000);
+  source.onmessage = event => {
+    const state = JSON.parse(event.data);
+    document.body.dataset.activity = state.activity;
+    document.getElementById("label").textContent = state.label;
+    document.getElementById("acorn-count").textContent = state.acorns;
+    document.getElementById("parallel").textContent = state.activeTools > 1 ? `${state.activeTools} activities in progress` : "";
+    const count = state.activeSubagents;
+    document.getElementById("helpers").hidden = count === 0;
+    document.querySelectorAll(".helper").forEach((helper, index) => { helper.toggleAttribute("hidden", index >= count); });
+    document.getElementById("helper-extra").textContent = count > 3 ? `+${count - 3}` : "";
+    document.getElementById("helper-count").textContent = count === 1 ? "1 subagent at work" : `${count} subagents at work`;
+    document.getElementById("connection").textContent = "Based on observable session activity.";
+  };
+  source.onerror = () => { document.getElementById("connection").textContent = "Reconnecting to session activity…"; };
+</script>
+</body>
+</html>
