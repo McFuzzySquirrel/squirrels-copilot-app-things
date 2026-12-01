@@ -40,8 +40,23 @@
   .arm { transform-origin: 200px 200px; animation: wave calc(1s * var(--motion)) steps(2) infinite alternate; }
   .eyes { transform-origin: 190px 145px; animation: blink calc(5s * var(--motion)) infinite; }
   .scene-ground { opacity: .7; }
-  .weather { animation: drift calc(9s * var(--motion)) steps(8) infinite alternate; }
-  .weather-later { animation-delay: -4s; }
+  .weather {
+    transform-box: fill-box; transform-origin: center;
+    animation-duration: calc(6s * var(--motion));
+    animation-timing-function: steps(12); animation-iteration-count: infinite;
+  }
+  .weather:nth-child(2) { animation-delay: calc(-1.5s * var(--motion)); }
+  .weather:nth-child(3) { animation-delay: calc(-3s * var(--motion)); }
+  .weather:nth-child(4) { animation-delay: calc(-4.5s * var(--motion)); }
+  .snow { animation-name: snow-fall; }
+  .leaf { animation-name: leaf-fall; }
+  .petal { animation-name: petal-fall; }
+  .sparkle { animation-name: sparkle; }
+  .floating-heart { animation-name: heart-float; }
+  .confetti { animation-name: confetti-fall; }
+  .scene-snowflakes { animation: snow-bob calc(4s * var(--motion)) steps(8) infinite alternate; }
+  .scene-fireworks { animation: fireworks-glow calc(2s * var(--motion)) steps(4) infinite alternate; }
+  .scene-valentines { animation: heart-bob calc(3s * var(--motion)) steps(6) infinite alternate; }
   body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .stroll {
     animation: stroll calc(18s * var(--motion)) steps(12) infinite;
   }
@@ -93,7 +108,10 @@
   [data-activity="error"] .squirrel { animation: startled calc(2.8s * var(--motion)) steps(2) infinite; }
   [data-activity="thinking"] .thought { display: block; }
   .scene .hearts { display: none; }
-  body[data-petted="true"] .scene .hearts { display: block; }
+  body[data-petted="true"] .scene .hearts {
+    display: block;
+    animation: heart-bob calc(.9s * var(--motion)) steps(6) infinite alternate;
+  }
   .pet-acorns { display: none; }
   body[data-petted="true"] .pet-acorns { display: block; }
   .pet-acorn {
@@ -105,12 +123,15 @@
   body[data-petted="true"] .scene .squirrel { animation: celebrate calc(.35s * var(--motion)) steps(2) 4 alternate; }
   body[data-petted="true"] .scene .tail { animation: tail calc(.25s * var(--motion)) steps(2) infinite alternate; }
   .status {
-    display: inline-flex; gap: 8px; align-items: center;
-    padding: 8px 13px; border: 1px solid var(--border-color-default, #d0d7de);
-    border-radius: 999px; font-weight: var(--font-weight-semibold, 600);
+    display: inline-flex; gap: 7px; align-items: center;
+    font-weight: var(--font-weight-semibold, 600);
   }
-  .dot { width: 8px; height: 8px; background: #508e56; border-radius: 50%; }
-  [data-activity="error"] .dot { background: #bf513d; }
+  .status-icon { display: none; width: 20px; height: 22px; flex: none; }
+  [data-activity="idle"] .status-idle, [data-activity="done"] .status-done,
+  [data-activity="thinking"] .status-thinking, [data-activity="searching"] .status-searching,
+  [data-activity="reading"] .status-reading, [data-activity="writing"] .status-writing,
+  [data-activity="testing"] .status-testing, [data-activity="working"] .status-working,
+  [data-activity="waiting"] .status-waiting, [data-activity="error"] .status-error { display: block; }
   .note { margin: 14px 0 0; font-size: 12px; }
   .collection { margin: 12px 0 0; font-weight: var(--font-weight-semibold, 600); }
   .collection-icon { display: inline-block; width: 18px; height: 22px; vertical-align: middle; }
@@ -170,7 +191,38 @@
   @keyframes breathe { from { transform: translateY(0); } to { transform: translateY(-4px); } }
   @keyframes wave { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
   @keyframes blink { 0%, 45%, 49%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.1); } }
-  @keyframes drift { from { transform: translate(0, -6px); } to { transform: translate(8px, 18px); } }
+  @keyframes snow-fall {
+    0% { transform: translate(-5px, -20px); opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { transform: translate(7px, 35px); opacity: 0; }
+  }
+  @keyframes leaf-fall {
+    0% { transform: translate(-12px, -18px) rotate(-25deg); opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { transform: translate(18px, 35px) rotate(35deg); opacity: 0; }
+  }
+  @keyframes petal-fall {
+    0% { transform: translate(-8px, -16px) rotate(-20deg); opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { transform: translate(12px, 30px) rotate(30deg); opacity: 0; }
+  }
+  @keyframes sparkle {
+    0%, 100% { transform: scale(.65); opacity: .45; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+  @keyframes heart-float {
+    0% { transform: translate(0, 12px); opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { transform: translate(6px, -25px); opacity: 0; }
+  }
+  @keyframes confetti-fall {
+    0% { transform: translate(-8px, -16px) rotate(-20deg); opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { transform: translate(12px, 32px) rotate(35deg); opacity: 0; }
+  }
+  @keyframes snow-bob { from { transform: translateY(-5px); } to { transform: translateY(8px); } }
+  @keyframes fireworks-glow { from { opacity: .5; } to { opacity: 1; } }
+  @keyframes heart-bob { from { transform: translateY(0); } to { transform: translateY(-8px); } }
   @keyframes stroll {
     0%, 65%, 100% { transform: translateX(0); }
     77%, 82% { transform: translateX(24px); }
@@ -246,34 +298,46 @@
         <g class="pet-acorn" style="--drop-x: 12px"><use href="#icon-acorn" transform="translate(244 199) scale(.22)"/></g>
       </g>
       <g class="season christmas" fill="#82aeb6">
-        <path class="weather" d="M40 40h5v5h5v5h-5v5h-5v-5h-5v-5h5zm245 35h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/>
-        <path class="weather weather-later" d="M70 110h5v5h5v5h-5v5h-5v-5h-5v-5h5zm210 55h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/>
+        <path class="weather snow" d="M40 40h3v5h5v3h-5v5h-3v-5h-5v-3h5z"/>
+        <path class="weather snow" d="M285 75h3v5h5v3h-5v5h-3v-5h-5v-3h5z"/>
+        <path class="weather snow" d="M70 110h3v5h5v3h-5v5h-3v-5h-5v-3h5z"/>
+        <path class="weather snow" d="M280 165h3v5h5v3h-5v5h-3v-5h-5v-3h5z"/>
       </g>
       <g class="season halloween" fill="#c77b3f">
-        <path class="weather" d="M35 55h10v5h5v5H40v-5h-5zm250 90h10v5h5v5h-10v-5h-5z"/>
-        <path class="weather weather-later" d="M70 135h10v5h5v5H75v-5h-5zm230-90h10v5h5v5h-10v-5h-5z"/>
+        <path class="weather leaf" d="M35 52h6v3h4v4h3v4h-3v3h-5v-3h-4v-4h-3v-4h2z"/>
+        <path class="weather leaf" d="M285 142h6v3h4v4h3v4h-3v3h-5v-3h-4v-4h-3v-4h2z"/>
+        <path class="weather leaf" d="M70 132h6v3h4v4h3v4h-3v3h-5v-3h-4v-4h-3v-4h2z"/>
+        <path class="weather leaf" d="M300 42h6v3h4v4h3v4h-3v3h-5v-3h-4v-4h-3v-4h2z"/>
       </g>
       <g class="season easter" fill="#d69fb9">
-        <path class="weather" d="M40 60h6v6h-6zm245 85h6v6h-6z"/>
-        <path class="weather weather-later" d="M65 150h6v6h-6zm235-95h6v6h-6z"/>
+        <path class="weather petal" d="M40 60h6v3h3v6h-6v-3h-3z"/>
+        <path class="weather petal" d="M285 145h6v3h3v6h-6v-3h-3z"/>
+        <path class="weather petal" d="M65 150h6v3h3v6h-6v-3h-3z"/>
+        <path class="weather petal" d="M300 55h6v3h3v6h-6v-3h-3z"/>
       </g>
       <g class="season newyear" fill="#dbb65a">
-        <path class="weather" d="M40 55h5v5h5v5h-5v5h-5v-5h-5v-5h5zm245 90h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/>
-        <path class="weather weather-later" d="M65 145h5v5h-5zm235-95h5v5h-5z"/>
+        <path class="weather sparkle" d="M40 55h4v5h5v4h-5v5h-4v-5h-5v-4h5z"/>
+        <path class="weather sparkle" d="M285 145h4v5h5v4h-5v5h-4v-5h-5v-4h5z"/>
+        <path class="weather sparkle" d="M65 145h4v4h-4z"/>
+        <path class="weather sparkle" d="M300 50h4v4h-4z"/>
       </g>
       <g class="season valentines" fill="#d56875">
-        <path class="weather" d="M40 55h5v-5h5v5h5v5h-5v5h-5v-5h-5zm245 90h5v-5h5v5h5v5h-5v5h-5v-5h-5z"/>
-        <path class="weather weather-later" d="M65 145h5v-5h5v5h5v5h-5v5h-5v-5h-5zm230-95h5v-5h5v5h5v5h-5v5h-5v-5h-5z"/>
+        <path class="weather floating-heart" d="M40 56v-3h3v-3h4v3h2v-3h4v3h3v6h-3v3h-2v3h-3v3h-2v-3h-3v-3h-3v-3h-2z"/>
+        <path class="weather floating-heart" d="M285 146v-3h3v-3h4v3h2v-3h4v3h3v6h-3v3h-2v3h-3v3h-2v-3h-3v-3h-3v-3h-2z"/>
+        <path class="weather floating-heart" d="M65 146v-3h3v-3h4v3h2v-3h4v3h3v6h-3v3h-2v3h-3v3h-2v-3h-3v-3h-3v-3h-2z"/>
+        <path class="weather floating-heart" d="M295 51v-3h3v-3h4v3h2v-3h4v3h3v6h-3v3h-2v3h-3v3h-2v-3h-3v-3h-3v-3h-2z"/>
       </g>
       <g class="season pride">
-        <path class="weather" d="M40 55h6v6h-6z" fill="#d94a4a"/>
-        <path class="weather weather-later" d="M65 145h6v6h-6z" fill="#9273b0"/>
-        <path class="weather" d="M285 145h6v6h-6z" fill="#55a666"/>
-        <path class="weather weather-later" d="M300 50h6v6h-6z" fill="#578fbd"/>
+        <path class="weather confetti" d="M40 55h5v8h-5z" fill="#d94a4a"/>
+        <path class="weather confetti" d="M65 145h5v8h-5z" fill="#9273b0"/>
+        <path class="weather confetti" d="M285 145h5v8h-5z" fill="#55a666"/>
+        <path class="weather confetti" d="M300 50h5v8h-5z" fill="#578fbd"/>
       </g>
       <g class="season birthday">
-        <path class="weather" d="M40 55h6v6h-6zm245 90h6v6h-6z" fill="#d885a2"/>
-        <path class="weather weather-later" d="M65 145h6v6h-6zm235-95h6v6h-6z" fill="#e9b33a"/>
+        <path class="weather confetti" d="M40 55h5v8h-5z" fill="#d885a2"/>
+        <path class="weather confetti" d="M285 145h5v8h-5z" fill="#d885a2"/>
+        <path class="weather confetti" d="M65 145h5v8h-5z" fill="#e9b33a"/>
+        <path class="weather confetti" d="M300 50h5v8h-5z" fill="#e9b33a"/>
       </g>
       <g class="stroll"><g transform="translate(32 40) scale(.83)">
       <g class="main-front">
@@ -402,7 +466,7 @@
           <path d="M185 75h10v10h-10z" fill="#f3d577"/>
           <path d="M170 105h10v5h-10zm10-10h10v5h-10z" fill="#f4a8c6"/>
         </g>
-        <g class="season valentines"><path d="M180 190h10v-5h10v5h5v10h-10v5h-5v-5h-10z" fill="#c94b65"/><path d="M185 190h5v5h-5z" fill="#f69aae"/></g>
+        <g class="season valentines"><path d="M180 190v-3h3v-3h4v3h2v-3h4v3h3v6h-3v3h-2v3h-3v3h-2v-3h-3v-3h-3v-3h-2z" fill="#c94b65"/><path d="M183 187h3v3h-3z" fill="#f69aae"/></g>
         <g class="season pride">
           <path d="M150 180h60v4h-60z" fill="#d94a4a"/><path d="M150 184h60v4h-60z" fill="#e69338"/>
           <path d="M150 188h60v4h-60z" fill="#e8c84b"/><path d="M150 192h60v4h-60z" fill="#55a666"/>
@@ -412,7 +476,7 @@
         </g>
       </g>
       </g></g>
-      <g class="season christmas" fill="#82aeb6">
+      <g class="season christmas scene-snowflakes" fill="#82aeb6">
         <path d="M90 45h5v20h-5zm-7 7h20v5H83zm165 0h5v20h-5zm-7 7h20v5h-20z"/>
       </g>
       <g class="season halloween">
@@ -423,12 +487,13 @@
         <path d="M75 220h20v5h5v20h-5v5H75v-5h-5v-20h5z" fill="#a8c9d6"/>
         <path d="M70 230h30v5H70zm5 10h20v5H75z" fill="#f5d6a5"/>
       </g>
-      <g class="season newyear">
+      <g class="season newyear scene-fireworks">
         <path d="M75 50h5v30h-5zm-12 12h30v5H63zm190 0h5v30h-5zm-12 12h30v5h-30z" fill="#e1ae40"/>
         <path d="M95 85h5v5h-5zm140-50h5v5h-5z" fill="#dc8299"/>
       </g>
-      <g class="season valentines" fill="#d56875">
-        <path d="M80 60h10v-10h10v10h10v10h-10v10H90V70H80zm175 15h8v-8h8v8h8v8h-8v8h-8v-8h-8z"/>
+      <g class="season valentines scene-valentines" fill="#d56875">
+        <path d="M80 55h5v-5h8v5h4v-5h8v5h5v10h-5v5h-5v5h-5v5h-5v-5h-5v-5h-5v-5h-5V55z"/>
+        <path d="M255 76v-3h3v-3h4v3h2v-3h4v3h3v6h-3v3h-2v3h-3v3h-2v-3h-3v-3h-3v-3h-2z"/>
       </g>
       <g class="season pride">
         <path d="M65 225h40v4H65z" fill="#d94a4a"/><path d="M65 229h40v4H65z" fill="#e69338"/><path d="M65 233h40v4H65z" fill="#e8c84b"/><path d="M65 237h40v4H65z" fill="#55a666"/><path d="M65 241h40v4H65z" fill="#578fbd"/><path d="M65 245h40v4H65z" fill="#9273b0"/>
@@ -503,7 +568,10 @@
         <path d="M180 193h20v3h-20zm7-11h4v6h-4z" fill="#b1b685"/>
         <path d="M180 197h3v3h-3zm8 0h3v3h-3zm8 0h3v3h-3z" fill="#526744"/>
       </g></g></g>
-      <g class="hearts" fill="#d56875"><path d="M255 95h10v-10h10v10h10v10h-10v10h-10v-10h-10z M85 65h7v-7h7v7h7v7h-7v7h-7v-7h-7z"/></g>
+      <g class="hearts" fill="#d56875">
+        <path d="M255 90h5v-5h8v5h4v-5h8v5h5v10h-5v5h-5v5h-5v5h-5v-5h-5v-5h-5v-5h-5V90z"/>
+        <path d="M85 66v-3h3v-3h4v3h2v-3h4v3h3v6h-3v3h-2v3h-3v3h-2v-3h-3v-3h-3v-3h-2z"/>
+      </g>
       </g></g>
     </svg>
   </button>
@@ -558,7 +626,19 @@
     </div>
     <p class="helper-count" id="helper-count" aria-live="polite"></p>
   </div>
-  <div class="status" role="status"><span class="dot"></span><span id="label">Waiting for a task</span></div>
+  <div class="status" role="status">
+    <svg class="status-icon status-idle" viewBox="170 180 40 50" aria-hidden="true"><use href="#icon-acorn"/></svg>
+    <svg class="status-icon status-done" viewBox="170 180 40 50" aria-hidden="true"><use href="#icon-acorn"/></svg>
+    <svg class="status-icon status-thinking" viewBox="235 65 60 60" aria-hidden="true"><use href="#icon-thought"/></svg>
+    <svg class="status-icon status-searching" viewBox="220 135 70 70" aria-hidden="true"><use href="#icon-magnifier"/></svg>
+    <svg class="status-icon status-reading" viewBox="110 205 70 50" aria-hidden="true"><use href="#icon-book"/></svg>
+    <svg class="status-icon status-writing" viewBox="110 205 120 50" aria-hidden="true"><use href="#icon-laptop"/></svg>
+    <svg class="status-icon status-testing" viewBox="225 140 50 50" aria-hidden="true"><use href="#icon-check"/></svg>
+    <svg class="status-icon status-working" viewBox="230 130 50 50" aria-hidden="true"><use href="#icon-gear"/></svg>
+    <svg class="status-icon status-waiting" viewBox="225 135 50 50" aria-hidden="true"><use href="#icon-hourglass"/></svg>
+    <svg class="status-icon status-error" viewBox="225 140 50 50" aria-hidden="true"><use href="#icon-alert"/></svg>
+    <span id="label">Waiting for a task</span>
+  </div>
   <p class="parallel" id="parallel" aria-live="polite"></p>
   <p class="collection"><svg class="collection-icon" viewBox="170 180 40 50" aria-hidden="true"><use href="#icon-acorn"/></svg> Acorns this session: <span id="acorn-count">0</span></p>
   <p class="pet-message" id="pet-message" aria-live="polite"></p>
