@@ -76,5 +76,6 @@ test("local server protects settings and accepts authenticated loopback activity
   const status = new TextDecoder().decode(first.value);
   assert.match(status, /"activity":"done"/);
   assert.match(status, /"acorns":1/);
+  assert.match(status, /"connectedSources":\["opencode"\]/);
   await reader.cancel();
 });

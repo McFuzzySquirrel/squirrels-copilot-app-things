@@ -1,3 +1,6 @@
 /dist/
 /dist-server/
+/dist-electron/
 /node_modules/
+/release/
+/electron-builder.cache/

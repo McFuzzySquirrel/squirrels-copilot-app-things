@@ -7,6 +7,8 @@ export interface Settings {
   showLegend: boolean;
   theme: string;
   birthday: string;
+  floating: boolean;
+  transparent: boolean;
 }
 
 export interface Event {
@@ -46,7 +48,14 @@ const eventKinds = [
 ];
 
 export function defaultSettings(): Settings {
-  return { speed: "normal", showLegend: true, theme: "auto", birthday: "" };
+  return {
+    speed: "normal",
+    showLegend: true,
+    theme: "auto",
+    birthday: "",
+    floating: false,
+    transparent: false,
+  };
 }
 
 export function validateBirthday(value: string): boolean {
@@ -198,6 +207,7 @@ interface Saved {
 export class CompanionStore {
   readonly model = new ActivityModel();
   readonly dir: string;
+  private readonly connectedSources = new Set<string>();
   private saved: Saved;
   private error: string | undefined;
   private pending = Promise.resolve();
@@ -234,6 +244,10 @@ export class CompanionStore {
     return this.model.status(this.saved.acorns);
   }
 
+  getConnectedSources(): string[] {
+    return [...this.connectedSources];
+  }
+
   setSetting(key: unknown, value: unknown): Promise<Settings> {
     return this.enqueue(async () => {
       const old = { ...this.saved.settings };
@@ -241,6 +255,8 @@ export class CompanionStore {
       else if (key === "theme" && typeof value === "string" && themeOptions.includes(value)) this.saved.settings.theme = value;
       else if (key === "birthday" && typeof value === "string" && validateBirthday(value)) this.saved.settings.birthday = value;
       else if (key === "showLegend" && typeof value === "boolean") this.saved.settings.showLegend = value;
+      else if (key === "floating" && typeof value === "boolean") this.saved.settings.floating = value;
+      else if (key === "transparent" && typeof value === "boolean") this.saved.settings.transparent = value;
       else throw new Error("Invalid setting");
       try {
         await this.persist();
@@ -254,6 +270,7 @@ export class CompanionStore {
 
   observe(event: Event): Promise<void> {
     return this.enqueue(async () => {
+      this.connectedSources.add(event.source);
       if (!this.model.observe(event)) return;
       if (this.saved.acorns >= Number.MAX_SAFE_INTEGER) throw new Error("Acorn count overflow");
       this.saved.acorns++;
@@ -321,6 +338,8 @@ function parseSaved(value: unknown): Saved {
       showLegend: settings.showLegend,
       theme: settings.theme,
       birthday: settings.birthday,
+      floating: settings.floating === true,
+      transparent: settings.transparent === true,
     },
     acorns: value.acorns as number,
   };

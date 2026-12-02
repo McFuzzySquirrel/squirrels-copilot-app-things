@@ -9,11 +9,17 @@ import { configureIntegration, makeHookConfig } from "../dist-server/integration
 import { createCompanionServer } from "../dist-server/server.js";
 
 test("Copilot hook commands quote paths and fail open when the helper is missing", () => {
-  const config = JSON.parse(makeHookConfig("/tmp/squirrel's node", "/tmp/helper's hook.mjs"));
+  const config = JSON.parse(makeHookConfig(
+    "/tmp/squirrel's node",
+    "/tmp/helper's hook.mjs",
+    "C:\\Users\\Squirrel\\Agent Squirrel\\copilot-hook.ps1",
+  ));
   const hook = config.hooks.preToolUse[0];
   assert.match(hook.bash, /\\'/);
+  assert.match(hook.bash, /command -v/);
   assert.match(hook.bash, / \|\| :;/);
-  assert.match(hook.powershell, /''/);
+  assert.match(hook.powershell, /Agent Squirrel/);
+  assert.doesNotMatch(hook.powershell, /squirrel's node/);
   assert.match(hook.powershell, /exit 0$/);
   assert.equal(hook.timeoutSec, 2);
 });
@@ -37,14 +43,16 @@ test("integration installation never overwrites a file and removes only its own 
   await writeFile(pluginFile, "export default {};");
   await writeFile(hookFile, "");
 
-  const options = { home, pluginFile, hookFile, execPath: "/usr/bin/node" };
+  const powershellHookFile = join(root, "copilot-hook.ps1");
+  await writeFile(powershellHookFile, "# powershell hook");
+  const options = { home, pluginFile, hookFile, powershellHookFile, bashNode: process.execPath };
   const installed = await configureIntegration("copilot", true, options);
   assert.match(installed, /copilot enabled/);
   const hookPath = join(root, "copilot", "hooks", "agent-squirrel-16bit-desktop.json");
   const saved = await readFile(hookPath, "utf8");
   assert.match(saved, /hook\.mjs/);
   await assert.rejects(configureIntegration("copilot", true, options), /Existing files are never overwritten/);
-  await assert.rejects(configureIntegration("copilot", false, { ...options, execPath: "/different/node" }), /differs from the installed integration/);
+  await assert.rejects(configureIntegration("copilot", false, { ...options, bashNode: "/different/node" }), /differs from the installed integration/);
   await configureIntegration("copilot", false, options);
   await assert.rejects(readFile(hookPath, "utf8"), { code: "ENOENT" });
 
@@ -64,6 +72,7 @@ test("Copilot hook sends only minimal local activity to the bridge", async t => 
   });
 
   const helper = fileURLToPath(new URL("../copilot-hook.mjs", import.meta.url));
+  const powershellHookFile = fileURLToPath(new URL("../copilot-hook.ps1", import.meta.url));
   const runHook = (name, payload) => new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [helper, name], {
       env: { ...process.env, HOME: root, USERPROFILE: root },
@@ -96,4 +105,41 @@ test("Copilot hook sends only minimal local activity to the bridge", async t => 
     activeSubagents: 0,
     acorns: 0,
   });
+});
+
+test("generated Copilot bash hook delivers events through the app bridge", async t => {
+  if (process.platform === "win32") {
+    t.skip("bash is not available on Windows");
+    return;
+  }
+  const root = await mkdtemp(join(tmpdir(), "squirrel-bash-hook-"));
+  const app = await createCompanionServer({ dataDir: join(root, ".agent-squirrel-16bit-desktop"), webRoot: root });
+  t.after(async () => {
+    await app.close();
+    await rm(root, { recursive: true, force: true });
+  });
+  const helper = fileURLToPath(new URL("../copilot-hook.mjs", import.meta.url));
+  const powershell = fileURLToPath(new URL("../copilot-hook.ps1", import.meta.url));
+  const hook = JSON.parse(makeHookConfig(process.execPath, helper, powershell)).hooks.userPromptSubmitted[0].bash;
+  const result = await new Promise((resolve, reject) => {
+    const child = spawn("bash", ["-c", hook], {
+      env: { ...process.env, HOME: root, USERPROFILE: root },
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    let stderr = "";
+    child.stderr.setEncoding("utf8").on("data", chunk => { stderr += chunk; });
+    child.once("error", reject);
+    child.once("close", status => resolve({ status, stderr }));
+    child.stdin.end(JSON.stringify({ sessionId: "cli-hook-test", timestamp: 1 }));
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(app.store.getStatus().activity, "thinking");
+});
+
+test("PowerShell Copilot hook has a native Node-free bridge sender", async () => {
+  const hook = await readFile(new URL("../copilot-hook.ps1", import.meta.url), "utf8");
+  assert.match(hook, /ConvertFrom-Json/);
+  assert.match(hook, /HttpClient/);
+  assert.match(hook, /X-Squirrel-Token/);
+  assert.doesNotMatch(hook, /node\.exe|process\.execPath/);
 });

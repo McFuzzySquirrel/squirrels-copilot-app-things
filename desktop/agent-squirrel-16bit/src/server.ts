@@ -17,7 +17,8 @@ interface ServerOptions {
   webRoot?: string;
   pluginFile?: string;
   hookFile?: string;
-  execPath?: string;
+  powershellHookFile?: string;
+  bashNode?: string;
 }
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,7 +47,8 @@ export async function createCompanionServer(options: ServerOptions = {}): Promis
         webRoot: options.webRoot ?? join(projectRoot, "dist"),
         pluginFile: options.pluginFile,
         hookFile: options.hookFile,
-        execPath: options.execPath,
+        powershellHookFile: options.powershellHookFile,
+        bashNode: options.bashNode,
       }).catch(error => {
         console.error("Agent Squirrel request failed:", error);
         if (!response.headersSent) sendJson(response, 500, { error: "Internal server error" });
@@ -98,7 +100,8 @@ async function handleRequest(
     webRoot: string;
     pluginFile?: string;
     hookFile?: string;
-    execPath?: string;
+    powershellHookFile?: string;
+    bashNode?: string;
   },
 ): Promise<void> {
   addSecurityHeaders(response);
@@ -195,7 +198,8 @@ async function handleRequest(
       const message = await configureIntegration(body.source, body.install, {
         pluginFile: context.pluginFile,
         hookFile: context.hookFile,
-        execPath: context.execPath,
+        powershellHookFile: context.powershellHookFile,
+        bashNode: context.bashNode,
       });
       sendJson(response, 200, { message });
     } catch (error) {
@@ -214,7 +218,10 @@ function streamEvents(response: ServerResponse, store: CompanionStore): void {
   });
   const send = () => {
     try {
-      response.write(`data: ${JSON.stringify(store.getStatus())}\n\n`);
+      response.write(`data: ${JSON.stringify({
+        ...store.getStatus(),
+        connectedSources: store.getConnectedSources(),
+      })}\n\n`);
     } catch (error) {
       response.write(`event: error\ndata: ${JSON.stringify({ message: messageOf(error) })}\n\n`);
     }

@@ -39,11 +39,18 @@ test("settings persist atomically and old desktop window preferences are discard
     acorns: 7,
   }));
   const store = await CompanionStore.load(dir);
-  assert.deepEqual(store.getSettings(), { speed: "normal", showLegend: true, theme: "auto", birthday: "02-29" });
+  assert.deepEqual(store.getSettings(), {
+    speed: "normal",
+    showLegend: true,
+    theme: "auto",
+    birthday: "02-29",
+    floating: true,
+    transparent: true,
+  });
   await assert.rejects(store.setSetting("birthday", "02-30"), /Invalid setting/);
   await store.setSetting("speed", "fast");
   assert.deepEqual(JSON.parse(await readFile(join(dir, "settings.json"), "utf8")), {
-    settings: { speed: "fast", showLegend: true, theme: "auto", birthday: "02-29" },
+    settings: { speed: "fast", showLegend: true, theme: "auto", birthday: "02-29", floating: true, transparent: true },
     acorns: 7,
   });
 });

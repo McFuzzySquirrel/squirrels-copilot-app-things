@@ -1,35 +1,41 @@
-# Agent Squirrel 16-bit Local Web App
+# Agent Squirrel 16-bit Desktop
 
-A local web companion for Windows, macOS and Linux. It reuses the [16-bit Copilot app squirrel](../../collections/extensions/canvas/agent-squirrel-16bit/), but runs in your browser and does not require the Copilot app, Rust or Electron.
+A standalone desktop companion for Windows, macOS and Linux. It uses Electron and TypeScript, reuses the 16-bit squirrel artwork, and does not require Rust or the Copilot app.
 
-## Run it
+## Run and build
 
-Install Node.js 20 or newer. From this directory, run:
+Install Node.js 22 or newer. From this directory:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-The terminal prints a local URL such as `http://127.0.0.1:49152`. Open it in your browser and keep the terminal running while you use the companion. Press **Ctrl+C** to stop it. No data or page is hosted remotely.
+To build an installer for the current operating system:
 
-`npm run build` generates the browser UI and compiles the TypeScript server. `npm start` starts the already-built app. This is a local web app rather than an installer; it uses a normal browser window and does not support native always-on-top or transparent windows.
+```sh
+npm run dist
+```
+
+Installers are written under `release/`. Build on each target OS. Windows builds use NSIS; macOS builds use a DMG; Linux builds use AppImage and Debian packages. Windows and macOS installers are not code-signed by this project, so the OS may show its standard first-run warning.
 
 ## Use
 
-Expand **Desktop integrations** and explicitly enable either or both integrations. They observe sessions started normally, not sessions launched by the squirrel. Restart each CLI after changing its integration; sessions that have already started may not be observed. The app combines activity from observed root sessions. Activity is incomplete when the source does not expose a signal, the app is stopped, or an event could not be delivered. Inactive session state expires after one hour without events.
+Use **Float** for a compact always-on-top squirrel. **Glass** toggles the transparent appearance. The custom title bar can be dragged; its buttons minimize or close the window. Linux transparency depends on the compositor.
+
+Open **Desktop integrations** and explicitly enable OpenCode and/or Copilot CLI. The app observes sessions started normally; it does not launch either CLI. Restart the CLI after enabling its integration. The status line names each CLI as soon as its first event reaches the bridge, so you can distinguish an enabled hook from a connected session. If it stays at “Waiting for activity,” verify the integration is enabled, restart the CLI, and keep the companion open.
 
 The squirrel counts acorns only when it observes both the start and explicit success of an OpenCode execution through the newer OpenCode plugin API. Released OpenCode v1 idle events and Copilot CLI `agentStop` hooks do not reliably establish that a task succeeded, so they update activity but do **not** award acorns. Failed, interrupted and unobserved work is not counted. OpenCode v1 shows tool activity; available detail varies by source. Subagent and permission signals are not consistently available.
 
 ## Integrations and privacy
 
-Enabling Copilot CLI writes `agent-squirrel-16bit-desktop.json` under `$COPILOT_HOME/hooks/`, or `~/.copilot/hooks/` by default. Windows hooks require PowerShell 7 or later. They use the Node.js executable and helper script from the current checkout; keep the project directory in place while the integration is enabled. If you move the project, remove the old hook and re-enable it. The generated wrappers are designed not to block tools if Node.js or the helper script is unavailable. Managed policy and sandbox restrictions may prevent hooks from running.
+Enabling Copilot CLI writes `agent-squirrel-16bit-desktop.json` under `$COPILOT_HOME/hooks/`, or `~/.copilot/hooks/` by default. Windows uses a PowerShell hook that sends events directly to the local bridge without requiring Node.js. macOS and Linux use Node.js from `PATH` to run a small bundled helper; enabling that hook reports an error if Node.js cannot be found. The helpers live in the app's installation resources, so keep the app installed at its stable location while the integration is enabled. Restart the CLI after removing the hook.
 
-Enabling OpenCode writes `agent-squirrel-16bit-desktop.js` under `$OPENCODE_CONFIG_DIR/plugin/`, or `${XDG_CONFIG_HOME:-~/.config}/opencode/plugin/` by default. The integration uses the released v1 API or the newer server plugin API. Other users' configuration files and plugins are not modified. Existing files at these paths are never overwritten.
+Enabling OpenCode writes `agent-squirrel-16bit-desktop.js` under `$OPENCODE_CONFIG_DIR/plugin/`, or `${XDG_CONFIG_HOME:-~/.config}/opencode/plugin/` by default. The integration supports the released v1 plugin API and the newer server plugin API. Existing integration files are never overwritten.
 
-The server binds only to `127.0.0.1` on an available port and uses an unpredictable token for integration events. Browser settings requests are restricted to the local page origin. Settings, acorns and bridge information are stored under `~/.agent-squirrel-16bit-desktop/`; on Unix, the directory is private to the user. Local processes running as the same user can access this data. Integrations send only source, session ID, event ID, event type, timestamp and, when available, tool name. Prompts, tool arguments, tool results and file contents are not sent or stored.
+The server binds only to `127.0.0.1` on an available port and uses a random token for integration events. Settings requests accept only the companion page's local origin. Activity, settings, acorns and bridge information are stored under `~/.agent-squirrel-16bit-desktop/`; on Unix, the directory is private to the user. Local processes running as the same user can access this data. Integrations send only source, session ID, event ID, event type, timestamp and, when available, tool name. Prompts, tool arguments, tool results and file contents are not sent or stored.
 
-Use the corresponding **Remove** buttons to remove integrations. For safety, the app refuses to remove a file that differs from the one it would install. If you moved or edited a file, inspect and remove it manually. Restart the CLI after removal. Delete `~/.agent-squirrel-16bit-desktop/` separately if you also want to remove desktop settings and acorns. Existing Copilot app extension data is unaffected.
+Use **Remove** to remove an integration. The app refuses to remove a configuration file that differs from the one it would install; inspect and remove modified files manually. Uninstalling the app alone does not remove integrations. Delete `~/.agent-squirrel-16bit-desktop/` separately to remove app settings and acorns. Existing Copilot app extension data is unaffected.
 
 ## Development
 
@@ -37,4 +43,4 @@ Use the corresponding **Remove** buttons to remove integrations. For safety, the
 npm test
 ```
 
-`npm run build:ui` generates the page from the original squirrel HTML and seasons code. `npm run build:server` type-checks and compiles the local TypeScript server.
+`npm run build:ui` generates the interface from the bundled squirrel artwork and seasonal themes. `npm run build:server` compiles the local bridge and integrations; `npm run build:electron` compiles Electron's main and preload scripts.

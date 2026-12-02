@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
-import { mkdir, open, readFile, rm } from "node:fs/promises";
+import { access, constants, mkdir, open, readFile, rm } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const hookEvents = [
@@ -13,9 +13,10 @@ const hookPath = new URL("../copilot-hook.mjs", import.meta.url);
 
 interface IntegrationOptions {
   home?: string;
-  execPath?: string;
+  bashNode?: string;
   pluginFile?: string;
   hookFile?: string;
+  powershellHookFile?: string;
 }
 
 export async function configureIntegration(
@@ -35,8 +36,16 @@ export async function configureIntegration(
       "plugin",
       "agent-squirrel-16bit-desktop.js",
     );
+  const bashNode = options.bashNode ?? "node";
+  if (source === "copilot" && install && process.platform !== "win32" && !(await commandExists(bashNode))) {
+    throw new Error("Cannot enable the Copilot CLI hook: Node.js was not found on PATH.");
+  }
   const content = source === "copilot"
-    ? makeHookConfig(options.execPath ?? process.execPath, options.hookFile ?? fileURLPath(hookPath))
+    ? makeHookConfig(
+      bashNode,
+      options.hookFile ?? fileURLPath(hookPath),
+      options.powershellHookFile ?? fileURLPath(new URL("../copilot-hook.ps1", import.meta.url)),
+    )
     : await readFile(options.pluginFile ?? fileURLPath(pluginPath), "utf8");
 
   if (install) {
@@ -56,17 +65,29 @@ export async function configureIntegration(
   return `${source} ${install ? "enabled" : "removed"}. Restart the CLI to apply the change.`;
 }
 
-export function makeHookConfig(executable: string, hookScript: string): string {
+async function commandExists(command: string): Promise<boolean> {
+  const candidates = command.includes("/") || command.includes("\\")
+    ? [command]
+    : (process.env.PATH ?? "").split(delimiter).map(directory => join(directory, command));
+  for (const candidate of candidates) {
+    try {
+      await access(candidate, constants.X_OK);
+      return true;
+    } catch {}
+  }
+  return false;
+}
+
+export function makeHookConfig(nodeCommand: string, hookScript: string, powershellScript: string): string {
   const hooks: Record<string, Array<{ type: string; bash: string; powershell: string; timeoutSec: number }>> = {};
   for (const event of hookEvents) {
-    const bashExecutable = bashQuote(executable);
+    const bashExecutable = bashQuote(nodeCommand);
     const bashScript = bashQuote(hookScript);
-    const powershellExecutable = powershellQuote(executable);
-    const powershellScript = powershellQuote(hookScript);
+    const powershellHook = powershellQuote(powershellScript);
     hooks[event] = [{
       type: "command",
-      bash: `if [ -x ${bashExecutable} ] && [ -f ${bashScript} ]; then ${bashExecutable} ${bashScript} '${event}' || :; fi`,
-      powershell: `if ((Test-Path -LiteralPath ${powershellExecutable} -PathType Leaf) -and (Test-Path -LiteralPath ${powershellScript} -PathType Leaf)) { try { & ${powershellExecutable} ${powershellScript} '${event}' } catch { [Console]::Error.WriteLine($_) } }; exit 0`,
+      bash: `if command -v ${bashExecutable} >/dev/null 2>&1 && [ -f ${bashScript} ]; then ${bashExecutable} ${bashScript} '${event}' || :; fi`,
+      powershell: `if (Test-Path -LiteralPath ${powershellHook} -PathType Leaf) { try { & ${powershellHook} '${event}' } catch { [Console]::Error.WriteLine($_) } }; exit 0`,
       timeoutSec: 2,
     }];
   }

@@ -25,3 +25,37 @@
       });
     }
   }
+
+  const nativeWindow = window.squirrelDesktop;
+  const modeButton = document.getElementById("window-mode");
+  const appearanceButton = document.getElementById("appearance");
+  const errorMessage = document.getElementById("desktop-error");
+  function applyWindowPreferences({ floating, transparent }) {
+    document.body.dataset.windowMode = floating ? "floating" : "normal";
+    document.body.dataset.appearance = transparent ? "transparent" : "scene";
+    modeButton.textContent = floating ? "Dock" : "Float";
+    modeButton.title = floating ? "Use a normal window" : "Float on desktop";
+    appearanceButton.textContent = transparent ? "Solid" : "Glass";
+    appearanceButton.title = transparent ? "Use seasonal appearance" : "Transparent appearance";
+  }
+  nativeWindow.getPreferences().then(applyWindowPreferences).catch(error => {
+    errorMessage.textContent = String(error);
+  });
+  modeButton.addEventListener("click", async () => {
+    try {
+      applyWindowPreferences(await nativeWindow.toggleFloating());
+      errorMessage.textContent = "";
+    } catch (error) {
+      errorMessage.textContent = String(error);
+    }
+  });
+  appearanceButton.addEventListener("click", async () => {
+    try {
+      applyWindowPreferences(await nativeWindow.toggleAppearance());
+      errorMessage.textContent = "";
+    } catch (error) {
+      errorMessage.textContent = String(error);
+    }
+  });
+  document.getElementById("window-minimize").addEventListener("click", () => nativeWindow.minimize());
+  document.getElementById("window-close").addEventListener("click", () => nativeWindow.close());
