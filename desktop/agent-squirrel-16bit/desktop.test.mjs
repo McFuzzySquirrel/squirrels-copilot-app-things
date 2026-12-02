@@ -3,11 +3,11 @@ import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
-test("desktop controls restore and update floating and appearance state", async () => {
+test("web controls call same-origin integration APIs", async () => {
   const script = await readFile(new URL("./desktop.js", import.meta.url), "utf8");
   const elements = new Map();
+  const requests = [];
   const document = {
-    body: { dataset: {} },
     getElementById(id) {
       if (!elements.has(id)) elements.set(id, {
         textContent: "",
@@ -17,19 +17,21 @@ test("desktop controls restore and update floating and appearance state", async 
       return elements.get(id);
     },
   };
-  const invoke = async name => {
-    if (name === "get_window_preferences") return { floating: true, transparent: true };
-    if (name === "toggle_floating" || name === "toggle_appearance") return false;
-    throw new Error(`Unexpected command ${name}`);
+  const fetch = async (url, options) => {
+    requests.push({ url, options });
+    return { ok: true, json: async () => ({ message: "integration enabled" }) };
   };
-  vm.runInNewContext(script, { document, window: { __TAURI__: { core: { invoke } } }, console });
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(document.body.dataset.windowMode, "floating");
-  assert.equal(document.body.dataset.appearance, "transparent");
-  await elements.get("appearance").handlers.click();
-  assert.equal(document.body.dataset.appearance, "scene");
-  assert.equal(elements.get("appearance").textContent, "Transparent appearance");
-  await elements.get("window-mode").handlers.click();
-  assert.equal(document.body.dataset.windowMode, "normal");
-  assert.equal(elements.get("window-mode").textContent, "Float on desktop");
+  vm.runInNewContext(script, { document, fetch, console });
+  await elements.get("install-copilot").handlers.click();
+  assert.equal(requests[0].url, "/api/integration");
+  assert.deepEqual(JSON.parse(requests[0].options.body), { source: "copilot", install: true });
+  assert.equal(elements.get("integration-message").textContent, "integration enabled");
+});
+
+test("generated web UI uses local HTTP APIs and has no native-window controls", async () => {
+  const html = await readFile(new URL("./dist/index.html", import.meta.url), "utf8");
+  assert.match(html, /\/api\/settings/);
+  assert.match(html, /\/api\/integration/);
+  assert.doesNotMatch(html, /__TAURI__|DesktopEventSource|window-mode|toggle_floating|src-tauri/);
+  assert.doesNotMatch(html, /__CANVAS_TOKEN__/);
 });

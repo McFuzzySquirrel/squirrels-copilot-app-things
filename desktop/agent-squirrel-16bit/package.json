@@ -3,14 +3,19 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build:ui": "node build-ui.mjs",
-    "build:icons": "node build-icons.mjs && tauri icon src-tauri/icons/source.svg",
-    "test": "node --test desktop.test.mjs opencode.test.mjs",
-    "dev": "tauri dev",
-    "build": "tauri build"
+    "build:server": "tsc -p tsconfig.json",
+    "build": "npm run build:ui && npm run build:server",
+    "start": "node dist-server/server.js",
+    "dev": "npm run build && npm start",
+    "test": "npm run build && node --test tests/*.test.mjs desktop.test.mjs opencode.test.mjs"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.9.0"
+    "@types/node": "^26.6.11",
+    "typescript": "^5.9.3"
   }
 }

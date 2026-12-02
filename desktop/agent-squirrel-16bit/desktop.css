@@ -1,21 +1,4 @@
-  body { background: rgba(255,255,255,.97); }
-  body[data-appearance="transparent"] { background: transparent; }
-  body[data-appearance="transparent"] .scene-ground,
-  body[data-appearance="transparent"] .season,
-  body[data-appearance="transparent"] .scene-background { display: none !important; }
-  body[data-appearance="transparent"] :is(h1, .subtitle, .status, .parallel, .collection, .pet-message, #connection, .helper-count, #desktop-error):not(:empty) {
-    width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto;
-    background: rgba(255,255,255,.92); border-radius: 8px; padding: 2px 6px;
-  }
-  body[data-appearance="transparent"] .settings,
-  body[data-appearance="transparent"] .integrations,
-  body[data-appearance="transparent"] #legend { background: rgba(255,255,255,.9); border-radius: 8px; }
-  .desktop-controls, .integrations div { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
-  .desktop-controls button, .integrations button { cursor: pointer; }
+  body { background: #fff; }
   .integrations { margin: 12px 0; }
-  #desktop-error { color: #b42318; margin: 4px 0; }
-  #desktop-error:empty { display: none; }
-  body[data-window-mode="floating"] main { padding: 8px; }
-  body[data-window-mode="floating"] h1 { font-size: 15px; }
-  body[data-window-mode="floating"] .scene { width: 190px; margin: 4px auto; }
-  body[data-window-mode="floating"] :is(.subtitle, .integrations, .settings, #legend, .note, .pet-message, .parallel) { display: none; }
+  .integrations div { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .integrations button { cursor: pointer; }

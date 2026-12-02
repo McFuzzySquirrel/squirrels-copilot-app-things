@@ -3,7 +3,7 @@ import { strict as assert } from "node:assert";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import plugin from "./src-tauri/src/opencode.js";
+import plugin from "./opencode-plugin.js";
 
 test("v1 adapter forwards minimal activity and child counts without blocking hooks", async t => {
   const home = await mkdtemp(join(tmpdir(), "squirrel-plugin-"));
