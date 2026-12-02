@@ -1,0 +1,16 @@
+{
+  "name": "agent-squirrel-16bit-desktop",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "build:ui": "node build-ui.mjs",
+    "build:icons": "node build-icons.mjs && tauri icon src-tauri/icons/source.svg",
+    "test": "node --test desktop.test.mjs opencode.test.mjs",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}

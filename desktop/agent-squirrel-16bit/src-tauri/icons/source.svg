@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="45 70 210 210" shape-rendering="crispEdges"><style>.season { display: none; }</style><g class="main-front">
+      <g class="tail">
+        <path d="M155 240h-50v-5H90v-5H80v-10H70v-15h-5v-15h-5v-40h5v-20h5v-10h10v-10h10v-5h30v5h10v10h5v15h-5v10h-15v-5h-5v-10H95v5h-5v30h5v10h10v5h15v-5h10v-10h15v10h10z" fill="#713b28"/>
+        <path d="M150 235h-45v-5H90v-5H80v-10h-5v-10h-5v-15h-5v-40h5v-20h5v-10h10v-10h30v5h10v10h5v10h-10v-5h-5v-10H95v5h-5v5h-5v40h5v10h10v5h25v-5h10v-10h15z" fill="#c87540"/>
+        <path d="M70 150h5v-20h5v-10h10v-5h25v5H95v5H85v10h-5v25h-5v25h5v15h5v10h10v5h15v5H95v-5H85v-10h-5v-10h-5v-15h-5z" fill="#efa96c"/>
+        <path d="M75 165h5v20h5v15h10v10h10v5h20v5h-20v-5H95v-5H85v-10h-5v-15h-5z" fill="#f6c392"/>
+        <path d="M75 200h5v10h10v10h15v5h35v5h-40v-5H90v-5H80v-10h-5z" fill="#a95532"/>
+      </g>
+      <g class="squirrel">
+        <path d="M155 180h65v5h10v10h5v35h-5v10h-10v5h-65v-5h-10v-10h-5v-35h5v-10h10z" fill="#713b28"/>
+        <path d="M155 185h65v5h5v10h5v30h-5v5h-10v5h-55v-5h-10v-5h-5v-30h5v-10h5z" fill="#c87540"/>
+        <path d="M150 200h5v25h5v10h10v5h-15v-5h-5v-5h-5v-25h5zm65 30h10v5h-10z" fill="#a95532"/>
+        <path d="M170 195h35v5h5v30h-5v5h-35v-5h-5v-30h5z" fill="#f3d09f"/>
+        <path d="M170 200h5v25h5v5h20v5h-30v-5h-5v-25h5z" fill="#dfae7c"/>
+        <path d="M175 200h25v5h-25zm-5 5h5v15h-5z" fill="#ffe8c7"/>
+        <g class="foot"><path d="M150 235h30v5h5v10h-35v-5h-5v-5h5z" fill="#713b28"/><path d="M155 240h25v5h-25z" fill="#bd693c"/></g>
+        <g class="foot foot-right"><path d="M195 235h30v5h5v5h-5v5h-35v-10h5z" fill="#713b28"/><path d="M195 240h25v5h-25z" fill="#bd693c"/></g>
+        <path d="M140 125v-15h-5V90h5v-5h10v5h10v10h5v10h50v-10h5V90h10v-5h10v5h5v20h-5v15h5v10h5v25h-5v10h-5v10h-10v5h-15v5h-55v-5h-15v-5h-10v-10h-5v-10h-5v-25h5v-10z" fill="#713b28"/>
+        <path d="M145 125v-15h-5V95h5v-5h5v5h5v10h5v10h60v-10h5V95h5v-5h5v5h5v15h-5v15h5v10h5v25h-5v10h-5v5h-10v5h-15v5h-45v-5h-15v-5h-10v-5h-5v-10h-5v-25h5v-10z" fill="#d9854c"/>
+        <path d="M140 145h5v15h5v10h10v5h15v5h35v-5h15v-5h10v-10h5v-15h5v15h-5v10h-5v5h-10v5h-15v5h-45v-5h-15v-5h-10v-5h-5v-10h-5z" fill="#bd663b"/>
+        <path d="M155 120h65v5h10v5h5v10h-5v-5h-10v-5h-60v5h-10v5h-5v-10h5v-5h5z" fill="#eca36a"/>
+        <path d="M145 95h5v5h5v15h-10zm80 5h5v-5h5v20h-10z" fill="#efb0a1"/>
+        <path d="M165 155h10v-5h30v5h10v10h-5v5h-10v5h-20v-5h-10v-5h-5z" fill="#f8d9ae"/>
+        <path d="M170 160h5v5h10v5h-10v-5h-5zm35 0h5v5h-5v5h-10v-5h10z" fill="#e9ba8e"/>
+        <g class="eyes"><path d="M167 135h7v10h-7zm39 0h7v10h-7z" fill="#3d2923"/><path d="M168 136h3v3h-3zm39 0h3v3h-3z" fill="#fff3dc"/></g>
+        <path d="M185 153h10v5h-2v4h-6v-4h-2z" fill="#70402e"/>
+        <path d="M187 153h5v2h-5z" fill="#e9a98b"/>
+        <path d="M160 150h5v5h-5zm55 0h5v5h-5z" fill="#e99579"/>
+        <path d="M145 195h10v5h5v10h-5v5h-10v-5h-5v-10h5z" fill="#9e4f30"/>
+        <path d="M145 200h10v5h-10z" fill="#e89960"/>
+        <g class="arm"><path d="M220 190h10v5h5v5h5v10h-5v5h-10v-5h-5v-5h-5v-10h5z" fill="#9e4f30"/><path d="M220 195h10v5h5v5h-10v-5h-5z" fill="#e89960"/></g>
+        <g class="season christmas">
+          <path d="M145 105h90v10h-90z" fill="#fff3e8"/>
+          <path d="M155 95h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20z" fill="#c94b46"/>
+          <path d="M195 55h15v15h-15z" fill="#fff3e8"/>
+          <path d="M165 95h45v5h-45zm10-10h25v5h-25zm22.5-27.5h7.5v5h-7.5z" fill="#ef8673"/>
+        </g>
+        <g class="season halloween">
+          <path d="M135 105h110v10H135zm20-10h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm10-10h10v10h-10z" fill="#4a3655"/>
+          <path d="M155 95h70v10h-70z" fill="#dc9542"/>
+          <path d="M165 90h35v5h-35zm10-10h20v5h-20z" fill="#786384"/>
+          <path d="M185 95h10v10h-10z" fill="#f7cd6a"/>
+        </g>
+        <g class="season easter">
+          <path d="M150 105V55h10V45h10v60zm50 0V45h10V35h10v70z" fill="#f2e4d7"/>
+          <path d="M160 65h10v30h-10zm50-10h10v40h-10z" fill="#eaaeb9"/>
+          <path d="M150 100h70v10h-70z" fill="#c9a8d1"/>
+          <path d="M152.5 57.5h5v35h-5zm50-10h5v45h-5z" fill="#fff8ec"/>
+        </g>
+        <g class="season newyear">
+          <path d="M155 105h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#597eb8"/>
+          <path d="M175 95h10v10h-10zm20-10h10v10h-10zm-5-30h10v10h-10z" fill="#eacb65"/>
+          <path d="M165 100h10v5h-10zm10-10h15v5h-15zm10-10h10v5h-10z" fill="#8bb4df"/>
+        </g>
+        <g class="season valentines">
+          <path d="M172 185h10v-5h10v5h10v10h-10v10h-10v-10h-10z" fill="#c94b65"/>
+          <path d="M177 185h5v5h-5zm15 0h5v5h-5z" fill="#f69aae"/>
+        </g>
+        <g class="season pride">
+          <path d="M150 180h70v4h-70z" fill="#d94a4a"/>
+          <path d="M150 184h70v4h-70z" fill="#e69338"/>
+          <path d="M150 188h70v4h-70z" fill="#e8c84b"/>
+          <path d="M150 192h70v4h-70z" fill="#55a666"/>
+          <path d="M150 196h70v4h-70z" fill="#578fbd"/>
+          <path d="M150 200h70v4h-70z" fill="#9273b0"/>
+          <path d="M155 180h10v24h-10z" fill="#fff" opacity=".18"/>
+        </g>
+        <g class="season birthday">
+          <path d="M155 105h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#ce6f9d"/>
+          <path d="M175 95h10v10h-10zm20-10h10v10h-10zm-5-30h10v10h-10z" fill="#f3d577"/>
+          <path d="M165 100h10v5h-10zm10-10h15v5h-15zm10-10h10v5h-10z" fill="#f4a8c6"/>
+        </g>
+      </g>
+      </g>
+      </svg>
