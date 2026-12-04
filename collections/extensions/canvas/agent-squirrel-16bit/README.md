@@ -2,7 +2,7 @@
 
 A 16-bit-inspired version of [Agent Squirrel](../agent-squirrel/), with a redrawn squirrel, walking pose, seasonal outfits and activity icons.
 
-![Animated showcase of activity icons, the forest walk and nap, petting, seasonal themes and fireworks](screenshots/showcase.gif)
+![Animated showcase of activity icons, the forest walk and nap, petting, seasonal themes and fireworks](screenshots/forest-showcase.gif)
 
 ![The 16-bit-inspired squirrel and forest in eight themes](screenshots/themes.png)
 
