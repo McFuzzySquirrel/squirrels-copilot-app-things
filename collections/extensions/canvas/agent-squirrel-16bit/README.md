@@ -2,13 +2,13 @@
 
 A 16-bit-inspired version of [Agent Squirrel](../agent-squirrel/), with a redrawn squirrel, walking pose, seasonal outfits and activity icons.
 
-![Animated showcase of activity icons, walking, subagents, petting and seasonal themes](screenshots/showcase.gif)
+![Animated showcase of activity icons, the forest walk and nap, petting, seasonal themes and fireworks](screenshots/showcase.gif)
 
-![The 16-bit-inspired squirrel in its eight seasonal themes](screenshots/themes.png)
+![The 16-bit-inspired squirrel and forest in eight themes](screenshots/themes.png)
 
 ![The squirrel displaying its activity icons](screenshots/activities.png)
 
-These images illustrate the companion and themes; they predate the current forest scene.
+These images show example activity states and themes.
 
 ## Install
 
@@ -31,7 +31,7 @@ When idle or finished, the squirrel snacks, walks through a scrolling pixel-art 
 
 Seasonal backgrounds animate snow, leaves, petals, hearts and confetti, with rising rockets and pixel-art fireworks for New Year. Animation speed and reduced-motion preferences apply to the backgrounds too.
 
-Expand **Companion settings** to adjust animation speed, choose a theme or page background color, set an optional birthday in `MM-DD` format, or hide the legend. **Use app theme** restores the default page background. The background color does not replace the forest scenery. Reduced-motion system settings take precedence; setting speed to **Off** also disables the animations. Automatic themes follow the same dates as the [original](../agent-squirrel/#companion-settings).
+Expand **Companion settings** to adjust animation speed, choose a theme or background color, set an optional birthday in `MM-DD` format, or hide the legend. The background color changes the page background and forest sky; **Use app theme** restores the defaults. Reduced-motion system settings take precedence; setting speed to **Off** also disables the animations. Automatic themes follow the same dates as the [original](../agent-squirrel/#companion-settings).
 
 This version keeps its preferences separately in `$COPILOT_HOME/extensions/agent-squirrel-16bit/artifacts/` and its session acorn collection in `files/agent-squirrel-16bit/`. It does not import the original's settings or acorns.
 
