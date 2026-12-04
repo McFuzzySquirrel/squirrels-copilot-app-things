@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="squirrel-token" content="__CANVAS_TOKEN__">
-<title>Agent Squirrel 16-bit</title>
+<title>Agent Squirrel</title>
 <style>
   :root { --status-bar-color: var(--background-color-default, #fff); }
   * { box-sizing: border-box; }
@@ -15,6 +15,9 @@
     font: var(--text-body-medium, 14px)/var(--leading-body-medium, 20px) var(--font-sans, system-ui, sans-serif);
   }
   main { width: min(100%, 440px); padding: 28px 20px; text-align: center; }
+  body[data-custom-background="true"] { background: var(--companion-background); }
+  body[data-custom-background="true"] main { background: var(--background-color-default, #fff); border-radius: 20px; }
+  body[data-custom-background="true"] .scene { background: var(--companion-background); }
   h1 { font-size: 19px; line-height: 1.3; margin: 0 0 5px; }
   .subtitle, .note { color: var(--text-color-muted, #656d76); }
   .subtitle { margin: 0; }
@@ -28,9 +31,26 @@
   svg { shape-rendering: crispEdges; }
   body {
     --motion: 1;
+    --sky: #e4f2dc;
+    --hill: #b8d5af;
+    --far-trees: #8eb496;
+    --near-bushes: #638e6c;
+    --grass: #92b878;
+    --tree-leaves-dark: #477c50;
+    --tree-leaves: #70a86a;
+    --tree-leaves-light: #93c684;
     --helper-tail-animation: helper-tail calc(6s * var(--motion)) steps(2) infinite;
     --helper-blink-animation: helper-blink calc(5s * var(--motion)) steps(1) infinite;
   }
+  body[data-theme="christmas"] { --sky: #dcecf2; --hill: #b7d3dd; --far-trees: #86abb1; --near-bushes: #618c91; --grass: #dceef0; --tree-leaves-dark: #456f70; --tree-leaves: #638f88; --tree-leaves-light: #a4c9bd; }
+  body[data-theme="halloween"] { --sky: #ead6bf; --hill: #c9ab91; --far-trees: #ad826b; --near-bushes: #876451; --grass: #b49b6a; --tree-leaves-dark: #93532e; --tree-leaves: #c77b3f; --tree-leaves-light: #e9aa62; }
+  body[data-theme="easter"] { --sky: #f5e5ee; --hill: #d5dfc2; --far-trees: #a8c7a6; --near-bushes: #86ab83; --grass: #b7d69e; --tree-leaves-dark: #8a9e77; --tree-leaves: #b3c998; --tree-leaves-light: #efd0dd; }
+  body[data-theme="newyear"] { --sky: #374765; --hill: #637896; --far-trees: #788ca4; --near-bushes: #536f7f; --grass: #b9ccd0; --tree-leaves-dark: #405f6d; --tree-leaves: #638a91; --tree-leaves-light: #a4c5c3; }
+  body[data-theme="valentines"] { --sky: #f9e3e7; --hill: #eac7cf; --far-trees: #d0a6ae; --near-bushes: #b78088; --grass: #d9b8ad; --tree-leaves-dark: #a76775; --tree-leaves: #d18d9c; --tree-leaves-light: #f1bdc5; }
+  body[data-theme="pride"] { --sky: #e1eef8; --hill: #c4decb; --far-trees: #91bbaa; --near-bushes: #719e83; --grass: #a3c98d; }
+  body[data-theme="birthday"] { --sky: #f9e9d8; --hill: #e5cdd7; --far-trees: #c5a5bf; --near-bushes: #a487a6; --grass: #c2d69a; }
+  .scene-sky { fill: var(--sky); }
+  body[data-custom-background="true"] .scene-sky { fill: var(--companion-background); }
   body[data-speed="slow"] { --motion: 1.7; }
   body[data-speed="fast"] { --motion: .6; }
   body[data-speed="off"] { --helper-tail-animation: none; --helper-blink-animation: none; }
@@ -51,24 +71,69 @@
   .snow { animation-name: snow-fall; }
   .leaf { animation-name: leaf-fall; }
   .petal { animation-name: petal-fall; }
-  .sparkle { animation-name: sparkle; }
   .floating-heart { animation-name: heart-float; }
   .confetti { animation-name: confetti-fall; }
   .scene-snowflakes { animation: snow-bob calc(4s * var(--motion)) steps(8) infinite alternate; }
-  .scene-fireworks { animation: fireworks-glow calc(2s * var(--motion)) steps(4) infinite alternate; }
-  .scene-valentines { animation: heart-bob calc(3s * var(--motion)) steps(6) infinite alternate; }
-  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .stroll {
-    animation: stroll calc(18s * var(--motion)) steps(12) infinite;
+  .newyear-fireworks { visibility: hidden; }
+  body[data-theme="newyear"] .newyear-fireworks { visibility: visible; }
+  .firework-burst {
+    transform-box: fill-box; transform-origin: center;
+    animation: firework-burst calc(4.5s * var(--motion)) steps(8) infinite;
   }
-  .main-profile, .helper-profile { opacity: 0; }
-  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-front,
+  .firework-rocket {
+    opacity: 0;
+    animation: firework-rise calc(4.5s * var(--motion)) steps(12) infinite;
+  }
+  .firework-delay { animation-delay: calc(-1.5s * var(--motion)); }
+  .firework-delay-late { animation-delay: calc(-3s * var(--motion)); }
+  .scene-valentines { animation: heart-bob calc(3s * var(--motion)) steps(6) infinite alternate; }
+  .forest-layer, .climbing-tree { opacity: 0; }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .forest-far {
+    animation: forest-far calc(36s * var(--motion)) steps(36) forwards;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .forest-near {
+    animation: forest-near calc(36s * var(--motion)) steps(36) forwards;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .climbing-tree {
+    animation: climbing-tree calc(36s * var(--motion)) steps(36) forwards;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .stroll {
+    animation: stroll calc(36s * var(--motion)) steps(36) forwards;
+  }
+  .stroll { transform-origin: 190px 248px; }
+  .main-profile, .main-back, .main-sleeping, .nap-acorns, .helper-profile { opacity: 0; }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-front {
+    animation: stroll-front calc(36s * var(--motion)) steps(1) forwards;
+  }
   body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .idle-snack {
-    animation: stroll-front calc(18s * var(--motion)) steps(1) infinite;
+    animation: stroll-snack calc(36s * var(--motion)) steps(1) forwards;
   }
   body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-profile {
     transform-origin: 190px 170px;
-    animation: stroll-profile calc(18s * var(--motion)) steps(1) infinite,
-      stroll-direction calc(18s * var(--motion)) steps(1) infinite;
+    animation: stroll-profile calc(36s * var(--motion)) steps(1) forwards;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-back {
+    animation: stroll-back calc(36s * var(--motion)) steps(1) forwards;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .back-paw {
+    animation: climb-paw calc(.7s * var(--motion)) steps(2) infinite alternate;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .back-paw-far {
+    animation-direction: alternate-reverse;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .climb-tail {
+    transform-origin: 165px 235px;
+    animation: climb-tail calc(1.4s * var(--motion)) steps(2) infinite alternate;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) :is(.main-sleeping, .nap-acorns) {
+    animation: stroll-sleeping calc(36s * var(--motion)) steps(1) forwards;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .sleep-breath {
+    transform-origin: 190px 245px;
+    animation: sleep-breath calc(2s * var(--motion)) steps(2) infinite alternate;
+  }
+  body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .sleep-dream {
+    animation: sleep-dream calc(3s * var(--motion)) steps(3) infinite;
   }
   body:is([data-activity="idle"], [data-activity="done"]):not([data-petted="true"]) .main-profile .profile-body {
     animation: profile-bob calc(.6s * var(--motion)) steps(2) infinite;
@@ -206,9 +271,17 @@
     15%, 85% { opacity: 1; }
     100% { transform: translate(12px, 30px) rotate(30deg); opacity: 0; }
   }
-  @keyframes sparkle {
-    0%, 100% { transform: scale(.65); opacity: .45; }
-    50% { transform: scale(1.15); opacity: 1; }
+  @keyframes firework-burst {
+    0%, 34%, 100% { transform: scale(.25); opacity: 0; }
+    38% { transform: scale(.25); opacity: 1; }
+    60% { transform: scale(1); opacity: 1; }
+    85% { transform: scale(1.2); opacity: 0; }
+  }
+  @keyframes firework-rise {
+    0% { transform: translateY(155px); opacity: 0; }
+    8% { opacity: 1; }
+    30% { opacity: 1; }
+    35%, 100% { transform: translateY(0); opacity: 0; }
   }
   @keyframes heart-float {
     0% { transform: translate(0, 12px); opacity: 0; }
@@ -221,16 +294,38 @@
     100% { transform: translate(12px, 32px) rotate(35deg); opacity: 0; }
   }
   @keyframes snow-bob { from { transform: translateY(-5px); } to { transform: translateY(8px); } }
-  @keyframes fireworks-glow { from { opacity: .5; } to { opacity: 1; } }
   @keyframes heart-bob { from { transform: translateY(0); } to { transform: translateY(-8px); } }
-  @keyframes stroll {
-    0%, 65%, 100% { transform: translateX(0); }
-    77%, 82% { transform: translateX(24px); }
-    94% { transform: translateX(0); }
+  @keyframes forest-far {
+    0%, 19% { opacity: 0; transform: translateX(0); }
+    20% { opacity: .7; transform: translateX(0); }
+    35%, 100% { opacity: .7; transform: translateX(-24px); }
   }
-  @keyframes stroll-front { 0%, 94%, 100% { opacity: 1; } 65% { opacity: 0; } }
-  @keyframes stroll-profile { 0%, 94%, 100% { opacity: 0; } 65% { opacity: 1; } }
-  @keyframes stroll-direction { 0%, 65%, 100% { transform: scaleX(1); } 82% { transform: scaleX(-1); } }
+  @keyframes forest-near {
+    0%, 19% { opacity: 0; transform: translateX(0); }
+    20% { opacity: .8; transform: translateX(0); }
+    35%, 100% { opacity: .8; transform: translateX(-50px); }
+  }
+  @keyframes climbing-tree {
+    0%, 19% { opacity: 0; transform: translateX(145px); }
+    20% { opacity: 1; transform: translateX(145px); }
+    35%, 100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes stroll {
+    0%, 20% { transform: translate(0, 0) scale(1); }
+    35% { transform: translate(47px, 0) scale(1); }
+    36% { transform: translate(47px, -5px) scale(.85); }
+    39% { transform: translate(47px, -25px) scale(.4); }
+    48%, 100% { transform: translate(47px, -75px) scale(.26); }
+  }
+  @keyframes stroll-front { 0%, 19% { opacity: 1; } 20%, 100% { opacity: 0; } }
+  @keyframes stroll-snack { 0%, 19% { opacity: 1; } 20%, 100% { opacity: 0; } }
+  @keyframes stroll-profile { 0%, 19%, 35%, 100% { opacity: 0; } 20% { opacity: 1; } }
+  @keyframes stroll-back { 0%, 34%, 48%, 100% { opacity: 0; } 35% { opacity: 1; } }
+  @keyframes stroll-sleeping { 0%, 47% { opacity: 0; } 48%, 100% { opacity: 1; } }
+  @keyframes climb-paw { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
+  @keyframes climb-tail { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  @keyframes sleep-breath { from { transform: scaleY(1); } to { transform: scaleY(.95); } }
+  @keyframes sleep-dream { 0% { opacity: 0; transform: translateY(4px); } 35%, 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
   @keyframes profile-leg { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
   @keyframes profile-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
   @keyframes profile-tail-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
@@ -284,13 +379,68 @@
 </head>
 <body data-activity="idle">
 <main>
-  <h1>Agent Squirrel 16-bit</h1>
+  <h1>Agent Squirrel</h1>
   <p class="subtitle">A little companion for your session</p>
   <button class="scene" type="button" aria-label="Pet Agent Squirrel">
     <svg viewBox="0 0 340 300" role="img" aria-label="A pixel art squirrel">
+      <g aria-hidden="true">
+        <path class="scene-sky" d="M0 0h340v300H0z"/>
+        <path d="M30 44h14v-7h25v7h12v8H30zm183 18h12v-8h22v8h14v8h-48z" fill="#fff" opacity=".55"/>
+        <path d="M0 207h25v-12h25v-12h30v-10h35v10h25v12h35v12h30v-14h25v-12h35v12h30v12h45v38H0z" fill="var(--hill)"/>
+        <path d="M0 245h340v55H0z" fill="var(--grass)"/>
+        <path d="M19 266h4v-6h4v6h4v4H19zm54 21h4v-7h4v7h5v4H73zm101-17h4v-6h4v6h5v4h-13zm97 16h4v-7h4v7h5v4h-13z" fill="var(--near-bushes)" opacity=".7"/>
+        <path d="M41 280h5v4h-5zm101-19h4v4h-4zm69 22h5v4h-5zm99-16h4v4h-4z" fill="#fff3d4" opacity=".55"/>
+      </g>
+      <g class="forest-layer forest-far" aria-hidden="true" fill="var(--far-trees)">
+        <path d="M-25 245v-80h10v-20h15v-15h25v15h15v20h10v80H30v-35H0v35zm110 0v-100h10v-20h20v-15h25v15h20v20h10v100h-20v-45h-40v45zm165 0v-90h10v-20h20v-15h25v15h20v20h10v90h-20v-40h-40v40zm120 0v-80h10v-20h15v-15h25v15h15v20h10v80h-20v-35h-30v35z"/>
+      </g>
+      <g class="forest-layer forest-near" aria-hidden="true" fill="var(--near-bushes)">
+        <path d="M-30 248v-18h10v-10h15v-10h20v10h15v10h10v18zm90 0v-15h10v-10h15v-8h20v8h15v10h10v15zm180 0v-18h10v-10h15v-10h20v10h15v10h10v18zm120 0v-15h10v-10h15v-8h20v8h15v10h10v15z"/>
+      </g>
+      <g class="climbing-tree" aria-hidden="true">
+        <path d="M218 248V115h48v133h-12v-8h-24v8z" fill="#704a34"/>
+        <path d="M225 245V120h34v125h-8v-8h-18v8z" fill="#a16b42"/>
+        <path d="M232 133h5v40h-5zm15 48h5v35h-5zm-17 42h5v12h-5z" fill="#c28d59"/>
+        <path d="M180 125v-25h10V80h15V65h20V55h35v10h20v15h15v20h10v25h-10v15h-20v10h-70v-10h-15v-15z" fill="var(--tree-leaves-dark)"/>
+        <path d="M190 118v-18h10V85h15V75h20V65h25v10h20v10h10v15h8v18h-10v12h-20v10h-60v-10h-10v-12z" fill="var(--tree-leaves)"/>
+        <path d="M205 90h20v-8h25v8h-20v8h-25zm55 15h20v8h-20z" fill="var(--tree-leaves-light)"/>
+        <path d="M183 170h75v8h-10v7h-13v-7h-52z" fill="#704a34"/>
+        <path d="M190 170h59v4h-59z" fill="#c28d59"/>
+        <g class="nap-acorns">
+          <use href="#icon-acorn" transform="translate(166.7 122.3) scale(.19)"/>
+          <use href="#icon-acorn" transform="translate(151.9 117.1) scale(.23)"/>
+          <use href="#icon-acorn" transform="translate(162.9 117.1) scale(.23)"/>
+        </g>
+        <g class="season christmas" fill="#eef8f7">
+          <path d="M195 98h10v-5h30v5h15v5h-15v5h-10v-5h-30zm45-25h18v-5h15v5h10v5h-10v5h-10v-5h-23z"/>
+          <path d="M211 104h5v5h-5zm47-23h5v5h-5z" fill="#bedbd9"/>
+        </g>
+        <g class="season halloween">
+          <path d="M201 107h5v-5h7v5h7v4h5v12h-5v4h-20v-4h-5v-12h6z" fill="#70402e"/>
+          <path d="M201 111h19v4h3v7h-5v3h-16v-3h-5v-7h4z" fill="#e99a3f"/>
+          <path d="M207 103h4v5h-4z" fill="#759052"/>
+          <path d="M202 114h4v4h-4zm11 0h4v4h-4zm-7 6h8v3h-8z" fill="#70402e"/>
+          <path d="M199 112h3v8h-3z" fill="#ffd18a"/>
+        </g>
+        <g class="season easter" fill="#f8d3e2">
+          <path d="M202 98h5v5h-5zm8-8h5v5h-5zm48 26h5v5h-5zm12-10h5v5h-5z"/>
+        </g>
+        <g class="season newyear" fill="#ffe384">
+          <path d="M205 99h4v4h-4zm16 8h4v4h-4zm20 5h4v4h-4zm19-5h4v4h-4zm16-8h4v4h-4z"/>
+        </g>
+        <g class="season valentines" fill="#e75e78">
+          <path d="M205 99h4v-3h4v3h4v5h-4v4h-4v-4h-4zm60 9h4v-3h4v3h4v5h-4v4h-4v-4h-4z"/>
+        </g>
+        <g class="season pride">
+          <path d="M199 108h14v3h-14z" fill="#d94a4a"/><path d="M199 111h14v3h-14z" fill="#e69338"/><path d="M199 114h14v3h-14z" fill="#e8c84b"/><path d="M199 117h14v3h-14z" fill="#55a666"/><path d="M199 120h14v3h-14z" fill="#578fbd"/><path d="M199 123h14v3h-14z" fill="#9273b0"/>
+        </g>
+        <g class="season birthday">
+          <path d="M195 102h90v3h-90z" fill="#fff4dd"/>
+          <path d="M202 105h10v8h-5v-4h-5z" fill="#e684a2"/><path d="M225 105h10v8h-5v-4h-5z" fill="#e8b94f"/><path d="M250 105h10v8h-5v-4h-5z" fill="#86b9c9"/>
+        </g>
+      </g>
       <g class="scene-ground">
-        <path d="M25 250h290v4H25z" fill="#829f87"/>
-        <path d="M35 245h5v5h-5zm12-5h5v10h-5zm237 5h5v5h-5zm12-5h5v10h-5z" fill="#829f87"/>
+        <path d="M35 245h5v-5h4v5h5v5H35zm247 0h5v-5h4v5h5v5h-14z" fill="var(--near-bushes)"/>
       </g>
       <g class="pet-acorns" aria-hidden="true">
         <g class="pet-acorn" style="--drop-x: 12px"><use href="#icon-acorn" transform="translate(-8 199) scale(.22)"/></g>
@@ -315,11 +465,30 @@
         <path class="weather petal" d="M65 150h6v3h3v6h-6v-3h-3z"/>
         <path class="weather petal" d="M300 55h6v3h3v6h-6v-3h-3z"/>
       </g>
-      <g class="season newyear" fill="#dbb65a">
-        <path class="weather sparkle" d="M40 55h4v5h5v4h-5v5h-4v-5h-5v-4h5z"/>
-        <path class="weather sparkle" d="M285 145h4v5h5v4h-5v5h-4v-5h-5v-4h5z"/>
-        <path class="weather sparkle" d="M65 145h4v4h-4z"/>
-        <path class="weather sparkle" d="M300 50h4v4h-4z"/>
+      <g class="newyear-fireworks" aria-hidden="true">
+        <g transform="translate(75 70)">
+          <path class="firework-rocket" d="M-2-2h4v8h3v7h-3v-4h-4v4h-3V6h3z" fill="#ffe1a0"/>
+          <g class="firework-burst">
+            <path d="M-3-29h6v9h-6zm0 49h6v9h-6zm-26-23h9v6h-9zm49 0h9v6h-9z" fill="#f3c65e"/>
+            <path d="M-20-20h6v6h-6zm34 0h6v6h-6zm-34 34h6v6h-6zm34 0h6v6h-6z" fill="#ed819c"/>
+            <path d="M-12-27h4v4h-4zm20 0h4v4H8zm-20 50h4v4h-4zm20 0h4v4H8z" fill="#fff0bc"/>
+          </g>
+        </g>
+        <g transform="translate(260 75)">
+          <path class="firework-rocket firework-delay" d="M-2-2h4v8h3v7h-3v-4h-4v4h-3V6h3z" fill="#bbebf4"/>
+          <g class="firework-burst firework-delay">
+            <path d="M-3-24h6v8h-6zm0 40h6v8h-6zm-24-19h8v6h-8zm40 0h8v6h-8z" fill="#94d0e0"/>
+            <path d="M-17-17h6v6h-6zm28 0h6v6h-6zm-28 28h6v6h-6zm28 0h6v6h-6z" fill="#f0a2be"/>
+            <path d="M-10-24h4v4h-4zm16 0h4v4H6zm-16 44h4v4h-4zm16 0h4v4H6z" fill="#fff0bc"/>
+          </g>
+        </g>
+        <g transform="translate(300 145)">
+          <path class="firework-rocket firework-delay-late" d="M-2-2h4v8h3v7h-3v-4h-4v4h-3V6h3z" fill="#ffe1a0"/>
+          <g class="firework-burst firework-delay-late">
+            <path d="M-2-16h4v6h-4zm0 26h4v6h-4zm-14-12h6v4h-6zm26 0h6v4h-6z" fill="#e7ae65"/>
+            <path d="M-12-12h4v4h-4zm20 0h4v4H8zm-20 20h4v4h-4zm20 0h4v4H8z" fill="#e994af"/>
+          </g>
+        </g>
       </g>
       <g class="season valentines" fill="#d56875">
         <path class="weather floating-heart" d="M40 56v-3h3v-3h4v3h2v-3h4v3h3v6h-3v3h-2v3h-3v3h-2v-3h-3v-3h-3v-3h-2z"/>
@@ -340,6 +509,56 @@
         <path class="weather confetti" d="M300 50h5v8h-5z" fill="#e9b33a"/>
       </g>
       <g class="stroll"><g transform="translate(32 40) scale(.83)">
+      <g class="main-back">
+        <g class="climb-tail">
+        <path d="M165 240h-40v-5h-15v-10h-10v-15h-5v-35h5v-20h10v-10h10v-5h25v5h10v10h5v15h-10v-5h-5v-10h-20v5h-5v30h5v10h10v5h30z" fill="#713b28"/>
+        <path d="M160 235h-35v-5h-15v-10h-5v-15h-5v-30h5v-20h10v-5h25v5h10v10h-5v-5h-20v5h-5v30h5v10h10v5h25z" fill="#d9854c"/>
+        <path d="M110 170h5v-15h10v-5h15v5h-15v5h-5v15h-5v25h-5z" fill="#efb079"/>
+        </g>
+        <path d="M155 180h65v5h10v10h5v35h-5v10h-10v5h-65v-5h-10v-10h-5v-35h5v-10h10z" fill="#713b28"/>
+        <path d="M155 185h65v5h5v10h5v30h-5v5h-10v5h-55v-5h-10v-5h-5v-30h5v-10h5z" fill="#c87540"/>
+        <path d="M160 195h40v5h-40zm-5 10h5v20h-5z" fill="#e99860"/>
+        <path d="M140 125v-15h-5V90h5v-5h10v5h10v10h5v10h50v-10h5V90h10v-5h10v5h5v20h-5v15h5v10h5v25h-5v10h-5v10h-10v5h-15v5h-55v-5h-15v-5h-10v-10h-5v-10h-5v-25h5v-10z" fill="#713b28"/>
+        <path d="M145 125v-15h-5V95h5v-5h5v5h5v10h5v10h60v-10h5V95h5v-5h5v5h5v15h-5v15h5v10h5v25h-5v10h-5v5h-10v5h-15v5h-45v-5h-15v-5h-10v-5h-5v-10h-5v-25h5v-10z" fill="#d9854c"/>
+        <path d="M155 120h65v5h10v5h5v10h-5v-5h-10v-5h-60v5h-10v5h-5v-10h5v-5h5z" fill="#eca36a"/>
+        <g class="back-paw"><path d="M140 175h10v-10h10v-5h10v5h5v10h-5v5h-10v10h-10v10h-10v-5h-5v-15h5z" fill="#9e4f30"/><path d="M155 170h15v5h-15zm-15 15h10v5h-10z" fill="#e89960"/></g>
+        <g class="back-paw back-paw-far"><path d="M230 175h-10v-10h-10v-5h-10v5h-5v10h5v5h10v10h10v10h10v-5h5v-15h-5z" fill="#9e4f30"/><path d="M200 170h15v5h-15zm20 15h10v5h-10z" fill="#e89960"/></g>
+        <g class="back-paw back-paw-far"><path d="M150 225h25v5h5v15h-30v-5h-5v-10h5z" fill="#9e4f30"/><path d="M150 230h20v5h-20z" fill="#e89960"/></g>
+        <g class="back-paw"><path d="M205 225h25v5h5v10h-5v5h-30v-15h5z" fill="#9e4f30"/><path d="M210 230h20v5h-20z" fill="#e89960"/></g>
+        <use class="season christmas" href="#outfit-christmas"/>
+        <use class="season halloween" href="#outfit-halloween"/>
+        <use class="season easter" href="#outfit-easter"/>
+        <use class="season newyear" href="#outfit-newyear"/>
+        <use class="season valentines" href="#outfit-valentines"/>
+        <use class="season pride" href="#outfit-pride"/>
+        <use class="season birthday" href="#outfit-birthday"/>
+      </g>
+      <g class="main-sleeping">
+        <path d="M150 245h-30v-5h-10v-10h-5v-15h-5v-25h5v-15h10v-10h15v-5h20v5h10v10h-10v-5h-20v5h-5v25h5v10h10v5h10z" fill="#713b28"/>
+        <path d="M145 240h-25v-5h-10v-10h-5v-15h-5v-20h5v-15h10v-5h30v5h5v5h-20v5h-5v25h5v10h10v5h5z" fill="#d9854c"/>
+        <g class="sleep-breath">
+          <path d="M140 205h65v5h10v10h5v15h-5v10h-75v-5h-10v-10h-5v-15h5v-5h10z" fill="#713b28"/>
+          <path d="M140 210h65v5h5v5h5v15h-5v5h-70v-5h-5v-5h-5v-15h10z" fill="#d9854c"/>
+          <path d="M155 230h40v5h-40z" fill="#f3d09f"/>
+          <path d="M200 205v-10h5v-10h10v5h10v5h20v5h10v10h5v20h-5v10h-10v5h-40v-5h-10v-10h-5v-20h5z" fill="#713b28"/>
+          <path d="M205 205v-10h5v-5h5v5h10v5h20v5h5v5h5v20h-5v5h-10v5h-30v-5h-10v-5h-5v-20h5z" fill="#e89960"/>
+          <path d="M225 223h20v5h5v5h-5v5h-20v-5h-5v-5h5z" fill="#f8d9ae"/>
+          <path d="M221 215h5v4h8v-4h5v5h-5v3h-8v-3h-5z" fill="#713b28"/>
+          <path d="M244 226h5v4h-5z" fill="#70402e"/>
+          <path d="M150 235h25v5h-25zm45 0h20v5h-20z" fill="#9e4f30"/>
+          <use class="season christmas" href="#outfit-christmas" transform="translate(122 145) scale(.5)"/>
+          <use class="season halloween" href="#outfit-halloween" transform="translate(122 145) scale(.5)"/>
+          <use class="season easter" href="#outfit-easter" transform="translate(122 145) scale(.5)"/>
+          <use class="season newyear" href="#outfit-newyear" transform="translate(122 145) scale(.5)"/>
+          <use class="season valentines" href="#outfit-valentines" transform="translate(122 145) scale(.5)"/>
+          <use class="season pride" href="#outfit-pride" transform="translate(122 145) scale(.5)"/>
+          <use class="season birthday" href="#outfit-birthday" transform="translate(122 145) scale(.5)"/>
+        </g>
+        <g class="sleep-dream" fill="#704a34">
+          <path d="M250 175h15v4h-5v4h-5v4h10v4h-15v-4h5v-4h5v-4h-10z"/>
+          <path d="M268 157h12v3h-4v3h-4v3h8v3h-12v-3h4v-3h4v-3h-8z"/>
+        </g>
+      </g>
       <g class="main-front">
       <g class="tail">
         <path d="M155 240h-50v-5H90v-5H80v-10H70v-15h-5v-15h-5v-40h5v-20h5v-10h10v-10h10v-5h30v5h10v10h5v15h-5v10h-15v-5h-5v-10H95v5h-5v30h5v10h10v5h15v-5h10v-10h15v10h10z" fill="#713b28"/>
@@ -371,34 +590,34 @@
         <path d="M145 195h10v5h5v10h-5v5h-10v-5h-5v-10h5z" fill="#9e4f30"/>
         <path d="M145 200h10v5h-10z" fill="#e89960"/>
         <g class="arm"><path d="M220 190h10v5h5v5h5v10h-5v5h-10v-5h-5v-5h-5v-10h5z" fill="#9e4f30"/><path d="M220 195h10v5h5v5h-10v-5h-5z" fill="#e89960"/></g>
-        <g class="season christmas">
+        <g id="outfit-christmas" class="season christmas">
           <path d="M145 105h90v10h-90z" fill="#fff3e8"/>
           <path d="M155 95h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20z" fill="#c94b46"/>
           <path d="M195 55h15v15h-15z" fill="#fff3e8"/>
           <path d="M165 95h45v5h-45zm10-10h25v5h-25zm22.5-27.5h7.5v5h-7.5z" fill="#ef8673"/>
         </g>
-        <g class="season halloween">
+        <g id="outfit-halloween" class="season halloween">
           <path d="M135 105h110v10H135zm20-10h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm10-10h10v10h-10z" fill="#4a3655"/>
           <path d="M155 95h70v10h-70z" fill="#dc9542"/>
           <path d="M165 90h35v5h-35zm10-10h20v5h-20z" fill="#786384"/>
           <path d="M185 95h10v10h-10z" fill="#f7cd6a"/>
         </g>
-        <g class="season easter">
+        <g id="outfit-easter" class="season easter">
           <path d="M150 105V55h10V45h10v60zm50 0V45h10V35h10v70z" fill="#f2e4d7"/>
           <path d="M160 65h10v30h-10zm50-10h10v40h-10z" fill="#eaaeb9"/>
           <path d="M150 100h70v10h-70z" fill="#c9a8d1"/>
           <path d="M152.5 57.5h5v35h-5zm50-10h5v45h-5z" fill="#fff8ec"/>
         </g>
-        <g class="season newyear">
+        <g id="outfit-newyear" class="season newyear">
           <path d="M155 105h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#597eb8"/>
           <path d="M175 95h10v10h-10zm20-10h10v10h-10zm-5-30h10v10h-10z" fill="#eacb65"/>
           <path d="M165 100h10v5h-10zm10-10h15v5h-15zm10-10h10v5h-10z" fill="#8bb4df"/>
         </g>
-        <g class="season valentines">
+        <g id="outfit-valentines" class="season valentines">
           <path d="M172 185h10v-5h10v5h10v10h-10v10h-10v-10h-10z" fill="#c94b65"/>
           <path d="M177 185h5v5h-5zm15 0h5v5h-5z" fill="#f69aae"/>
         </g>
-        <g class="season pride">
+        <g id="outfit-pride" class="season pride">
           <path d="M150 180h70v4h-70z" fill="#d94a4a"/>
           <path d="M150 184h70v4h-70z" fill="#e69338"/>
           <path d="M150 188h70v4h-70z" fill="#e8c84b"/>
@@ -407,7 +626,7 @@
           <path d="M150 200h70v4h-70z" fill="#9273b0"/>
           <path d="M155 180h10v24h-10z" fill="#fff" opacity=".18"/>
         </g>
-        <g class="season birthday">
+        <g id="outfit-birthday" class="season birthday">
           <path d="M155 105h70v10h-70zm10-10h50v10h-50zm10-10h30v10h-30zm10-10h20v10h-20zm5-10h10v10h-10z" fill="#ce6f9d"/>
           <path d="M175 95h10v10h-10zm20-10h10v10h-10zm-5-30h10v10h-10z" fill="#f3d577"/>
           <path d="M165 100h10v5h-10zm10-10h15v5h-15zm10-10h10v5h-10z" fill="#f4a8c6"/>
@@ -476,31 +695,40 @@
         </g>
       </g>
       </g></g>
-      <g class="season christmas scene-snowflakes" fill="#82aeb6">
-        <path d="M90 45h5v20h-5zm-7 7h20v5H83zm165 0h5v20h-5zm-7 7h20v5h-20z"/>
+      <g class="season christmas scene-snowflakes">
+        <path d="M90 42h5v8h5v-5h5v5h-5v5h8v5h-8v5h5v5h-5v-5h-5v8h-5v-8h-5v5h-5v-5h5v-5h-8v-5h8v-5h-5v-5h5v5h5z" fill="#82aeb6"/>
+        <path d="M248 52h5v8h5v-5h5v5h-5v5h8v5h-8v5h5v5h-5v-5h-5v8h-5v-8h-5v5h-5v-5h5v-5h-8v-5h8v-5h-5v-5h5v5h5z" fill="#82aeb6"/>
+        <path d="M90 55h5v5h-5zm158 10h5v5h-5z" fill="#edf8f7"/>
       </g>
       <g class="season halloween">
-        <path d="M65 225h40v25H65z" fill="#d77729"/><path d="M80 215h10v10H80z" fill="#718452"/>
-        <path d="M70 230h5v5h-5zm25 0h5v5h-5zm-20 10h20v5H75z" fill="#65412c"/>
+        <path d="M75 220h7v-8h10v8h8v5h7v20h-7v5H70v-5h-7v-20h7v-5z" fill="#70402e"/>
+        <path d="M83 214h7v8h-7z" fill="#718452"/>
+        <path d="M70 225h30v5h4v12h-4v5H70v-5h-4v-12h4z" fill="#d77729"/>
+        <path d="M70 229h5v12h-5zm8-4h5v5h-5z" fill="#f3a955"/>
+        <path d="M75 231h7v5h-7zm15 0h7v5h-7zm-10 8h5v3h5v-3h5v5h-5v2h-5v-2h-5z" fill="#65412c"/>
       </g>
       <g class="season easter">
-        <path d="M75 220h20v5h5v20h-5v5H75v-5h-5v-20h5z" fill="#a8c9d6"/>
-        <path d="M70 230h30v5H70zm5 10h20v5H75z" fill="#f5d6a5"/>
+        <path d="M80 215h15v5h5v10h5v15h-5v5H75v-5h-5v-15h5v-10h5z" fill="#678d9a"/>
+        <path d="M80 220h15v5h5v10h2v8h-5v4H78v-4h-5v-8h2v-10h5z" fill="#a8c9d6"/>
+        <path d="M80 225h5v5h-5zm-5 10h7v3h5v-3h5v3h8v4h-8v-3h-5v3h-5v-3h-7z" fill="#fff0d4"/>
+        <path d="M80 243h15v4H80z" fill="#d68ea4"/>
       </g>
-      <g class="season newyear scene-fireworks">
-        <path d="M75 50h5v30h-5zm-12 12h30v5H63zm190 0h5v30h-5zm-12 12h30v5h-30z" fill="#e1ae40"/>
-        <path d="M95 85h5v5h-5zm140-50h5v5h-5z" fill="#dc8299"/>
-      </g>
-      <g class="season valentines scene-valentines" fill="#d56875">
-        <path d="M80 55h5v-5h8v5h4v-5h8v5h5v10h-5v5h-5v5h-5v5h-5v-5h-5v-5h-5v-5h-5V55z"/>
-        <path d="M255 76v-3h3v-3h4v3h2v-3h4v3h3v6h-3v3h-2v3h-3v3h-2v-3h-3v-3h-3v-3h-2z"/>
+      <g class="season valentines scene-valentines">
+        <path d="M80 55h5v-5h8v5h4v-5h8v5h5v10h-5v5h-5v5h-5v5h-5v-5h-5v-5h-5v-5h-5V55z" fill="#a94b63"/>
+        <path d="M83 57h5v-4h5v5h4v-5h6v4h4v7h-5v5h-5v5h-5v-5h-5v-5h-4z" fill="#e98598"/>
+        <path d="M86 56h5v4h-5zm5 4h4v4h-4z" fill="#ffd1d5"/>
+        <path d="M255 76v-3h3v-3h4v3h2v-3h4v3h3v6h-3v3h-2v3h-3v3h-2v-3h-3v-3h-3v-3h-2z" fill="#d56875"/>
       </g>
       <g class="season pride">
-        <path d="M65 225h40v4H65z" fill="#d94a4a"/><path d="M65 229h40v4H65z" fill="#e69338"/><path d="M65 233h40v4H65z" fill="#e8c84b"/><path d="M65 237h40v4H65z" fill="#55a666"/><path d="M65 241h40v4H65z" fill="#578fbd"/><path d="M65 245h40v4H65z" fill="#9273b0"/>
+        <path d="M62 218h5v32h-5z" fill="#75513a"/><path d="M67 221h39v26H67z" fill="#514052"/>
+        <path d="M69 223h35v3H69z" fill="#d94a4a"/><path d="M69 226h35v3H69z" fill="#e69338"/><path d="M69 229h35v3H69z" fill="#e8c84b"/><path d="M69 232h35v3H69z" fill="#55a666"/><path d="M69 235h35v3H69z" fill="#578fbd"/><path d="M69 238h35v3H69z" fill="#9273b0"/>
+        <path d="M70 223h5v18h-5z" fill="#fff" opacity=".22"/>
       </g>
       <g class="season birthday">
-        <path d="M70 230h40v20H70z" fill="#d885a2"/><path d="M70 225h40v8H70z" fill="#fff0d6"/>
-        <path d="M85 215h5v10h-5z" fill="#80a9c2"/><path d="M85 210h5v5h-5z" fill="#e9b33a"/>
+        <path d="M67 224h44v26H67z" fill="#8d526d"/>
+        <path d="M70 230h38v17H70z" fill="#d885a2"/><path d="M70 225h38v7h-5v3h-5v-3h-8v3h-5v-3H70z" fill="#fff0d6"/>
+        <path d="M74 239h5v4h-5zm13-1h5v4h-5zm13 1h5v4h-5z" fill="#f7c7bf"/>
+        <path d="M86 215h5v10h-5z" fill="#80a9c2"/><path d="M86 210h5v5h-5z" fill="#e9b33a"/>
         <path d="M85 65h6v6h-6zm160 0h6v6h-6z" fill="#e9b33a"/>
       </g>
       <g class="stroll"><g transform="translate(32 40) scale(.83)">
@@ -667,6 +895,9 @@
       </select>
     </label>
     <p class="theme-note" id="theme-note"></p>
+    <label for="background">Background color
+      <span class="birthday-controls"><input id="background" type="color" value="#c9e8d0" disabled><button id="reset-background" type="button" disabled>Use app theme</button></span>
+    </label>
     <label for="birthday">Birthday
       <span class="birthday-controls"><input id="birthday" type="text" placeholder="MM-DD" maxlength="5" aria-describedby="birthday-help" disabled><button id="save-birthday" type="button" disabled>Save</button></span>
     </label>
@@ -700,6 +931,8 @@
   const birthday = document.getElementById("birthday");
   const saveBirthday = document.getElementById("save-birthday");
   const showLegend = document.getElementById("show-legend");
+  const background = document.getElementById("background");
+  const resetBackground = document.getElementById("reset-background");
   const settingsError = document.getElementById("settings-error");
   let saving = false;
   let birthdayDirty = false;
@@ -723,6 +956,13 @@
     showLegend.checked = settings.showLegend;
     document.body.dataset.speed = settings.speed;
     document.body.dataset.theme = settings.activeTheme;
+    document.body.dataset.customBackground = String(Boolean(settings.background));
+    if (settings.background) {
+      background.value = settings.background;
+      document.body.style.setProperty("--companion-background", settings.background);
+    } else {
+      document.body.style.removeProperty("--companion-background");
+    }
     const themeNames = { classic: "Classic", christmas: "Christmas", halloween: "Halloween", easter: "Easter", newyear: "New Year", valentines: "Valentine's Day", pride: "Pride", birthday: "Birthday" };
     document.getElementById("theme-note").textContent = settings.theme === "auto"
       ? `Current theme: ${themeNames[settings.activeTheme]}`
@@ -743,6 +983,8 @@
       birthday.disabled = false;
       saveBirthday.disabled = false;
       showLegend.disabled = false;
+      background.disabled = false;
+      resetBackground.disabled = false;
       settingsError.textContent = "";
     } catch {
       settingsError.textContent = "Could not load companion settings. Retrying…";
@@ -755,6 +997,8 @@
     birthday.disabled = true;
     saveBirthday.disabled = true;
     showLegend.disabled = true;
+    background.disabled = true;
+    resetBackground.disabled = true;
     let failure = "";
     try {
       const response = await fetch("/settings", {
@@ -784,6 +1028,8 @@
   birthday.addEventListener("input", () => { birthdayDirty = true; });
   saveBirthday.addEventListener("click", () => saveSetting("birthday", birthday.value.trim()));
   showLegend.addEventListener("change", () => saveSetting("showLegend", showLegend.checked));
+  background.addEventListener("change", () => saveSetting("background", background.value));
+  resetBackground.addEventListener("click", () => saveSetting("background", ""));
   loadSettings();
   setInterval(loadSettings, 5000);
   source.onmessage = event => {

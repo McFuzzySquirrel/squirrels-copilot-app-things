@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { automaticTheme, validBirthday } from "./seasons.mjs";
 
 const themes = ["auto", "classic", "christmas", "halloween", "easter", "newyear", "valentines", "pride", "birthday"];
+const validBackground = value => typeof value === "string" && (value === "" || /^#[0-9a-f]{6}$/i.test(value));
 
 function readJson(path, fallback) {
     try {
@@ -32,10 +33,11 @@ export class Storage {
         const showLegend = readJson(join(this.globalPath, "show-legend.json"), true);
         const theme = readJson(join(this.globalPath, "theme.json"), "auto");
         const birthday = readJson(join(this.globalPath, "birthday.json"), "");
-        if (!["slow", "normal", "fast", "off"].includes(speed) || typeof showLegend !== "boolean" || !themes.includes(theme) || !validBirthday(birthday)) {
+        const background = readJson(join(this.globalPath, "background.json"), "");
+        if (!["slow", "normal", "fast", "off"].includes(speed) || typeof showLegend !== "boolean" || !themes.includes(theme) || !validBirthday(birthday) || !validBackground(background)) {
             throw new Error("Invalid saved Agent Squirrel settings");
         }
-        return { speed, showLegend, theme, birthday, activeTheme: theme === "auto" ? automaticTheme(new Date(), birthday) : theme };
+        return { speed, showLegend, theme, birthday, background, activeTheme: theme === "auto" ? automaticTheme(new Date(), birthday) : theme };
     }
 
     setSetting(key, value) {
@@ -47,6 +49,8 @@ export class Storage {
             writeJson(join(this.globalPath, "theme.json"), value);
         } else if (key === "birthday" && validBirthday(value)) {
             writeJson(join(this.globalPath, "birthday.json"), value);
+        } else if (key === "background" && validBackground(value)) {
+            writeJson(join(this.globalPath, "background.json"), value);
         } else {
             throw new TypeError("Invalid Agent Squirrel setting");
         }

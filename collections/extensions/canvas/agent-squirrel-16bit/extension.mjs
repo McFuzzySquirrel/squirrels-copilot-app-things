@@ -44,7 +44,7 @@ const session = await joinSession({
                 entry = await startServer(page, settingsStore, getStatus, listeners);
                 servers.set(instanceId, entry);
             }
-            return { title: "Agent Squirrel 16-bit", url: entry.url };
+            return { title: "Agent Squirrel", url: entry.url };
         },
         onClose: async ({ instanceId }) => {
             const entry = servers.get(instanceId);

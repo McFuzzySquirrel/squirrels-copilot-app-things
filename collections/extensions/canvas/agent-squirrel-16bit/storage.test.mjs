@@ -27,10 +27,10 @@ test("keeps settings shared and acorns separate and persistent per session", t =
     const global = join(root, "global");
     const first = new Storage(global, join(root, "session-1"));
     const second = new Storage(global, join(root, "session-2"));
-    assert.deepEqual(first.settings(), { speed: "normal", showLegend: true, theme: "auto", birthday: "", activeTheme: automaticTheme() });
+    assert.deepEqual(first.settings(), { speed: "normal", showLegend: true, theme: "auto", birthday: "", background: "", activeTheme: automaticTheme() });
     first.setSetting("speed", "slow");
     second.setSetting("showLegend", false);
-    assert.deepEqual(first.settings(), { speed: "slow", showLegend: false, theme: "auto", birthday: "", activeTheme: automaticTheme() });
+    assert.deepEqual(first.settings(), { speed: "slow", showLegend: false, theme: "auto", birthday: "", background: "", activeTheme: automaticTheme() });
     second.setSetting("theme", "halloween");
     assert.equal(first.settings().activeTheme, "halloween");
     assert.equal(first.settings().theme, "halloween");
@@ -44,6 +44,12 @@ test("keeps settings shared and acorns separate and persistent per session", t =
     first.setSetting("birthday", "");
     assert.equal(second.settings().birthday, "");
     assert.throws(() => first.setSetting("speed", "invalid"), TypeError);
+    first.setSetting("background", "#aB12ef");
+    assert.equal(second.settings().background, "#aB12ef");
+    assert.throws(() => first.setSetting("background", "red"), TypeError);
+    assert.throws(() => first.setSetting("background", "#123"), TypeError);
+    second.setSetting("background", "");
+    assert.equal(first.settings().background, "");
     first.observe({ type: "user.message" });
     first.observe({ type: "session.idle", data: {} });
     first.observe({ type: "session.idle", data: {} });
@@ -66,6 +72,9 @@ test("does not silently reset invalid saved data", t => {
     t.after(() => rmSync(root, { recursive: true, force: true }));
     mkdirSync(join(root, "global"));
     writeFileSync(join(root, "global", "speed.json"), '"invalid"');
+    assert.throws(() => new Storage(join(root, "global"), root).settings(), /Invalid saved/);
+    writeFileSync(join(root, "global", "speed.json"), '"normal"');
+    writeFileSync(join(root, "global", "background.json"), '"not-a-color"');
     assert.throws(() => new Storage(join(root, "global"), root).settings(), /Invalid saved/);
 });
 
@@ -94,6 +103,10 @@ test("settings endpoint validates token, input and persistence", async t => {
     assert.equal((await post({ key: "birthday", value: "04-30" })).status, 200);
     assert.equal((await (await fetch(`${instance.url}settings`)).json()).birthday, "04-30");
     assert.equal((await post({ key: "birthday", value: "" })).status, 200);
+    assert.equal((await post({ key: "background", value: "#123456; color: red" })).status, 400);
+    assert.equal((await post({ key: "background", value: "#123456" })).status, 200);
+    assert.equal((await (await fetch(`${instance.url}settings`)).json()).background, "#123456");
+    assert.equal((await post({ key: "background", value: "" })).status, 200);
 });
 
 test("new events and optional birthday follow local dates and birthday precedence", () => {
